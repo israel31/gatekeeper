@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Disallow: /admin-embed-settings.html

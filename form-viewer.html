@@ -86,8 +86,18 @@
     <script type="module">
         import { supabase, showMessage, SUPABASE_URL } from '/js/utils.js';
         // ... (Keep the rest of your form-viewer logic exactly as is) ...
-        const urlParams = new URLSearchParams(window.location.search);
-        const SLUG = urlParams.get('slug'); 
+        let SLUG = null;
+
+// Works for both:
+// /f/test1
+// /form-viewer.html?slug=test1
+if (window.location.pathname.startsWith('/f/')) {
+    SLUG = window.location.pathname.replace('/f/', '');
+} else {
+    const urlParams = new URLSearchParams(window.location.search);
+    SLUG = urlParams.get('slug');
+}
+
 
         const loadingEl = document.getElementById('loading');
         const closedMsgEl = document.getElementById('closed-message');

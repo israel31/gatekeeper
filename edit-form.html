@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Form</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+        .input-primary { width: 100%; border-radius: 0.75rem; border: 1px solid #e2e8f0; padding: 0.875rem; transition: all 0.2s; background: #f8fafc; }
+        .input-primary:focus { border-color: #0a2540; outline: none; background: white; }
+        .field-item { transition: box-shadow 0.2s, opacity 0.2s; }
+        .field-item.dragging { opacity: 0.4; box-shadow: 0 8px 32px rgba(10,37,64,0.15); }
+        .field-item.drag-over { border-color: #0a2540; box-shadow: 0 0 0 2px rgba(10,37,64,0.15); }
+        .drag-handle { cursor: grab; touch-action: none; }
+        .drag-handle:active { cursor: grabbing; }
+        .choice-option-row { display: flex; align-items: center; gap: 8px; }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 pb-12">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-lg font-bold text-[#0a2540] flex items-center gap-2">
+                <i data-lucide="pencil" class="w-5 h-5"></i> Edit Form
+            </h1>
+            <a href="/admin.html" class="text-sm font-medium text-slate-500 hover:text-[#0a2540] transition">← Back to Dashboard</a>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <div id="loading-state" class="text-center py-16 text-slate-400">
+            <div class="w-10 h-10 border-4 border-slate-200 border-t-[#0a2540] rounded-full animate-spin mx-auto mb-4"></div>
+            Loading form...
+        </div>
+
+        <div id="form-wrapper" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+            <div id="message-area" class="hidden p-4 mb-6 rounded-xl text-sm font-medium"></div>
+
+            <form id="form-editor" class="space-y-12">
+
+                <!-- Section 1: Basic Details -->
+                <div class="space-y-6">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h3 class="text-lg font-bold text-slate-900">1. Basic Details</h3>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-bold text-slate-700 mb-1">Form Title</label>
+                            <input type="text" id="title" required class="input-primary" placeholder="e.g. 2026 Cohort Registration">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-bold text-slate-700 mb-1">Description</label>
+                            <textarea id="description" rows="2" class="input-primary" placeholder="Brief details shown on the public page."></textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-bold text-slate-700 mb-1">Unique Link Slug</label>
+                            <div class="flex items-center">
+                                <span class="bg-slate-50 border border-r-0 border-slate-200 text-slate-500 px-3 py-3.5 rounded-l-xl text-sm">/f/</span>
+                                <input type="text" id="slug" required class="input-primary rounded-l-none" placeholder="your-event-name">
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1">Preview: /f/<span id="slug-preview">...</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Payment -->
+                <div class="space-y-6">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h3 class="text-lg font-bold text-slate-900">2. Payment & Success</h3>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <div class="flex items-center justify-between mb-4">
+                            <label class="text-sm font-bold text-slate-900">Require Payment?</label>
+                            <input type="checkbox" id="requires_payment" class="w-5 h-5 rounded text-[#0a2540] focus:ring-[#0a2540]">
+                        </div>
+                        <div id="payment-fields" class="space-y-4 hidden">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Price (Naira)</label>
+                                <div class="relative">
+                                    <span class="absolute left-4 top-3.5 text-slate-400">₦</span>
+                                    <input type="number" id="price" min="100" class="input-primary pl-10" placeholder="5000">
+                                </div>
+                                <p id="receive-preview" class="text-xs font-bold text-emerald-600 mt-2 text-right"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Redirect URL (WhatsApp Group)</label>
+                        <input type="url" id="whatsapp_link" class="input-primary" placeholder="https://chat.whatsapp.com/...">
+                        <p class="text-xs text-slate-400 mt-1">Users are sent here after successful submission/payment.</p>
+                    </div>
+                </div>
+
+                <!-- Section 3: Custom Fields -->
+                <div class="space-y-6">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h3 class="text-lg font-bold text-slate-900">3. Custom Fields</h3>
+                        <p class="text-sm text-slate-500">Drag to reorder. Name & Email are always included.</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-3 p-4 bg-slate-50 rounded-xl opacity-60 border border-slate-100">
+                            <div class="flex-1 font-medium text-slate-700 text-sm">Full Name</div>
+                            <div class="px-2 py-1 bg-slate-200 rounded text-xs text-slate-500 uppercase font-bold">Text</div>
+                            <div class="text-xs text-emerald-600 font-bold">Required</div>
+                        </div>
+                        <div class="flex items-center gap-3 p-4 bg-slate-50 rounded-xl opacity-60 border border-slate-100">
+                            <div class="flex-1 font-medium text-slate-700 text-sm">Email Address</div>
+                            <div class="px-2 py-1 bg-slate-200 rounded text-xs text-slate-500 uppercase font-bold">Email</div>
+                            <div class="text-xs text-emerald-600 font-bold">Required</div>
+                        </div>
+                    </div>
+
+                    <div id="field-list" class="space-y-3"></div>
+
+                    <!-- Add Question Button -->
+                    <div class="relative">
+                        <button type="button" id="add-field-btn"
+                            class="w-full py-3 border-2 border-dashed border-slate-300 rounded-xl text-slate-500 font-bold hover:border-[#0a2540] hover:text-[#0a2540] transition flex items-center justify-center gap-2">
+                            <i data-lucide="plus-circle" class="w-5 h-5"></i> Add Question
+                        </button>
+                        <div id="field-type-picker" class="hidden absolute bottom-14 left-0 right-0 bg-white border border-slate-200 rounded-2xl shadow-xl z-10 p-3 grid grid-cols-2 md:grid-cols-4 gap-2">
+                            <button type="button" data-type="text" class="type-pick-btn flex flex-col items-center gap-1 p-3 rounded-xl hover:bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-600"><i data-lucide="type" class="w-5 h-5 text-slate-400"></i> Short Answer</button>
+                            <button type="button" data-type="paragraph" class="type-pick-btn flex flex-col items-center gap-1 p-3 rounded-xl hover:bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-600"><i data-lucide="align-left" class="w-5 h-5 text-slate-400"></i> Paragraph</button>
+                            <button type="button" data-type="multiple_choice" class="type-pick-btn flex flex-col items-center gap-1 p-3 rounded-xl hover:bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-600"><i data-lucide="circle-dot" class="w-5 h-5 text-slate-400"></i> Multiple Choice</button>
+                            <button type="button" data-type="checkboxes" class="type-pick-btn flex flex-col items-center gap-1 p-3 rounded-xl hover:bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-600"><i data-lucide="check-square" class="w-5 h-5 text-slate-400"></i> Checkboxes</button>
+                            <button type="button" data-type="dropdown" class="type-pick-btn flex flex-col items-center gap-1 p-3 rounded-xl hover:bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-600"><i data-lucide="chevron-down-square" class="w-5 h-5 text-slate-400"></i> Dropdown</button>
+                            <button type="button" data-type="linear_scale" class="type-pick-btn flex flex-col items-center gap-1 p-3 rounded-xl hover:bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-600"><i data-lucide="sliders-horizontal" class="w-5 h-5 text-slate-400"></i> Linear Scale</button>
+                            <button type="button" data-type="date" class="type-pick-btn flex flex-col items-center gap-1 p-3 rounded-xl hover:bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-600"><i data-lucide="calendar" class="w-5 h-5 text-slate-400"></i> Date</button>
+                            <button type="button" data-type="time" class="type-pick-btn flex flex-col items-center gap-1 p-3 rounded-xl hover:bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-600"><i data-lucide="clock" class="w-5 h-5 text-slate-400"></i> Time</button>
+                            <button type="button" data-type="number" class="type-pick-btn flex flex-col items-center gap-1 p-3 rounded-xl hover:bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-600"><i data-lucide="hash" class="w-5 h-5 text-slate-400"></i> Number</button>
+                            <button type="button" data-type="email" class="type-pick-btn flex flex-col items-center gap-1 p-3 rounded-xl hover:bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-600"><i data-lucide="at-sign" class="w-5 h-5 text-slate-400"></i> Email</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-slate-100 flex gap-3">
+                    <button type="submit" id="save-form-btn" class="flex-1 py-4 bg-[#0a2540] text-white font-bold rounded-xl shadow-lg shadow-blue-900/20 hover:bg-[#163a5f] transition">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script type="module">
+        import { supabase, requireAuth, showMessage } from '/js/utils.js';
+        lucide.createIcons();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const FORM_ID = urlParams.get('id');
+
+        const loadingState = document.getElementById('loading-state');
+        const formWrapper = document.getElementById('form-wrapper');
+        const formEditor = document.getElementById('form-editor');
+        const slugInput = document.getElementById('slug');
+        const slugPreview = document.getElementById('slug-preview');
+        const requiresPaymentCheckbox = document.getElementById('requires_payment');
+        const paymentFieldsDiv = document.getElementById('payment-fields');
+        const fieldList = document.getElementById('field-list');
+        const addFieldBtn = document.getElementById('add-field-btn');
+        const fieldTypePicker = document.getElementById('field-type-picker');
+        const saveFormBtn = document.getElementById('save-form-btn');
+        const receivePreview = document.getElementById('receive-preview');
+        const priceInput = document.getElementById('price');
+
+        let user = null;
+        let fieldCounter = 0;
+        let dragSrcEl = null;
+
+        const typeLabel = {
+            text: 'Short Answer', paragraph: 'Paragraph', multiple_choice: 'Multiple Choice',
+            checkboxes: 'Checkboxes', dropdown: 'Dropdown', linear_scale: 'Linear Scale',
+            date: 'Date', time: 'Time', number: 'Number', email: 'Email'
+        };
+
+        // ── Type picker ───────────────────────────────────────────────────
+        addFieldBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            fieldTypePicker.classList.toggle('hidden');
+            lucide.createIcons();
+        });
+        document.addEventListener('click', () => fieldTypePicker.classList.add('hidden'));
+        document.querySelectorAll('.type-pick-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                fieldTypePicker.classList.add('hidden');
+                createFieldItem('', btn.dataset.type, true);
+            });
+        });
+
+        // ── Field card ────────────────────────────────────────────────────
+        function createFieldItem(fieldLabel = '', fieldType = 'text', isRequired = true, existingOptions = [], existingScale = null, existingId = null) {
+            fieldCounter++;
+            const fieldItem = document.createElement('div');
+            fieldItem.className = 'field-item p-4 bg-white border border-slate-200 rounded-xl shadow-sm space-y-3 relative group';
+            fieldItem.dataset.fieldId = existingId || '';
+            fieldItem.draggable = true;
+
+            fieldItem.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="drag-handle pt-2.5 text-slate-300 hover:text-slate-500 flex-shrink-0" title="Drag to reorder">
+                        <i data-lucide="grip-vertical" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex-1 space-y-3">
+                        <div class="flex flex-col md:flex-row gap-3">
+                            <input type="text" class="flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white outline-none focus:border-[#0a2540]"
+                                placeholder="Question label" value="${fieldLabel}" required data-field-prop="label">
+                            <select class="md:w-44 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none" data-field-prop="type">
+                                ${Object.entries(typeLabel).map(([val, lbl]) =>
+                                    `<option value="${val}" ${fieldType === val ? 'selected' : ''}>${lbl}</option>`
+                                ).join('')}
+                            </select>
+                        </div>
+                        <div class="options-area"></div>
+                        <div class="flex items-center justify-between pt-1">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" ${isRequired ? 'checked' : ''} class="w-4 h-4 rounded text-[#0a2540]" data-field-prop="required">
+                                <span class="text-xs font-medium text-slate-600">Required</span>
+                            </label>
+                            <div class="flex items-center gap-3">
+                                <button type="button" class="duplicate-btn text-xs font-bold text-slate-400 hover:text-[#0a2540] transition flex items-center gap-1">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Duplicate
+                                </button>
+                                <button type="button" class="delete-btn text-xs font-bold text-red-400 hover:text-red-600 transition flex items-center gap-1">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            fieldList.appendChild(fieldItem);
+            lucide.createIcons();
+
+            const typeSelect = fieldItem.querySelector('[data-field-prop="type"]');
+            const optionsArea = fieldItem.querySelector('.options-area');
+
+            function renderOptions(type) {
+                optionsArea.innerHTML = '';
+                if (['multiple_choice', 'checkboxes', 'dropdown'].includes(type)) {
+                    renderChoiceOptions(optionsArea, type, existingOptions);
+                } else if (type === 'linear_scale') {
+                    renderLinearScale(optionsArea, existingScale);
+                }
+                lucide.createIcons();
+            }
+
+            typeSelect.addEventListener('change', (e) => {
+                existingOptions = [];
+                existingScale = null;
+                renderOptions(e.target.value);
+            });
+
+            fieldItem.querySelector('.duplicate-btn').addEventListener('click', () => {
+                const label = fieldItem.querySelector('[data-field-prop="label"]').value;
+                const type = fieldItem.querySelector('[data-field-prop="type"]').value;
+                const required = fieldItem.querySelector('[data-field-prop="required"]').checked;
+                createFieldItem(label + ' (copy)', type, required, getOptionsFromItem(fieldItem, type), getScaleFromItem(fieldItem));
+            });
+
+            fieldItem.querySelector('.delete-btn').addEventListener('click', () => fieldItem.remove());
+
+            fieldItem.addEventListener('dragstart', onDragStart);
+            fieldItem.addEventListener('dragover', onDragOver);
+            fieldItem.addEventListener('drop', onDrop);
+            fieldItem.addEventListener('dragend', onDragEnd);
+
+            renderOptions(fieldType);
+            return fieldItem;
+        }
+
+        function renderChoiceOptions(container, type, existingOptions = []) {
+            const isDropdown = type === 'dropdown';
+            const icon = type === 'multiple_choice' ? '○' : type === 'checkboxes' ? '☐' : '▾';
+
+            container.innerHTML = `
+                <div class="pl-2 border-l-2 border-slate-100 space-y-2">
+                    <div class="options-list space-y-1.5"></div>
+                    <div class="flex flex-col gap-2 mt-2">
+                        <button type="button" class="add-option-btn text-xs font-bold text-[#0a2540] hover:underline text-left w-fit flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add option
+                        </button>
+                        ${isDropdown ? `
+                        <div class="bulk-paste-area hidden">
+                            <textarea class="bulk-paste-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs resize-none outline-none focus:border-[#0a2540]" rows="4"
+                                placeholder="Paste all options here, one per line (or comma-separated)..."></textarea>
+                            <div class="flex gap-2 mt-1">
+                                <button type="button" class="bulk-confirm-btn text-xs font-bold text-white bg-[#0a2540] px-3 py-1.5 rounded-lg hover:bg-[#163a5f] transition">Add All</button>
+                                <button type="button" class="bulk-cancel-btn text-xs font-bold text-slate-500 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 transition">Cancel</button>
+                            </div>
+                        </div>
+                        <button type="button" class="bulk-paste-btn text-xs font-bold text-slate-400 hover:text-[#0a2540] text-left w-fit flex items-center gap-1">
+                            <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i> Paste all options at once
+                        </button>` : ''}
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+
+            const optionsList = container.querySelector('.options-list');
+            const addOptionBtn = container.querySelector('.add-option-btn');
+
+            function addOption(value = '') {
+                const row = document.createElement('div');
+                row.className = 'choice-option-row';
+                row.innerHTML = `
+                    <span class="text-slate-300 text-sm w-5 text-center flex-shrink-0">${icon}</span>
+                    <input type="text" class="option-input flex-1 p-2 border border-slate-200 bg-slate-50 rounded-lg text-xs focus:bg-white focus:border-[#0a2540] outline-none"
+                        placeholder="Option ${optionsList.children.length + 1}" value="${value}">
+                    <button type="button" class="remove-option text-slate-300 hover:text-red-400 transition flex-shrink-0">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                `;
+                row.querySelector('.remove-option').addEventListener('click', () => row.remove());
+                optionsList.appendChild(row);
+                lucide.createIcons();
+            }
+
+            if (existingOptions.length > 0) existingOptions.forEach(opt => addOption(opt));
+            else addOption('');
+            addOptionBtn.addEventListener('click', () => addOption(''));
+
+            if (isDropdown) {
+                const bulkPasteBtn = container.querySelector('.bulk-paste-btn');
+                const bulkPasteArea = container.querySelector('.bulk-paste-area');
+                const bulkPasteInput = container.querySelector('.bulk-paste-input');
+                const bulkConfirmBtn = container.querySelector('.bulk-confirm-btn');
+                const bulkCancelBtn = container.querySelector('.bulk-cancel-btn');
+
+                bulkPasteBtn.addEventListener('click', () => {
+                    bulkPasteArea.classList.toggle('hidden');
+                    bulkPasteBtn.classList.toggle('hidden');
+                    if (!bulkPasteArea.classList.contains('hidden')) bulkPasteInput.focus();
+                });
+                bulkCancelBtn.addEventListener('click', () => {
+                    bulkPasteArea.classList.add('hidden');
+                    bulkPasteBtn.classList.remove('hidden');
+                    bulkPasteInput.value = '';
+                });
+                bulkConfirmBtn.addEventListener('click', () => {
+                    const raw = bulkPasteInput.value.trim();
+                    if (!raw) return;
+                    let parts = raw.includes('\n') ? raw.split('\n') : raw.split(',');
+                    const cleaned = parts.map(p => p.trim()).filter(p => p.length > 0);
+                    if (cleaned.length === 0) return;
+                    optionsList.querySelectorAll('.option-input').forEach(inp => {
+                        if (!inp.value.trim()) inp.closest('.choice-option-row').remove();
+                    });
+                    cleaned.forEach(opt => addOption(opt));
+                    bulkPasteInput.value = '';
+                    bulkPasteArea.classList.add('hidden');
+                    bulkPasteBtn.classList.remove('hidden');
+                });
+            }
+        }
+
+        function renderLinearScale(container, existingScale = null) {
+            const defaultMin = existingScale?.min ?? 1;
+            const defaultMax = existingScale?.max ?? 5;
+            const defaultMinLabel = existingScale?.minLabel ?? '';
+            const defaultMaxLabel = existingScale?.maxLabel ?? '';
+            container.innerHTML = `
+                <div class="space-y-3 pl-2 border-l-2 border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div>
+                            <label class="text-xs text-slate-400 font-semibold block mb-1">Min</label>
+                            <select class="scale-min p-2 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none">
+                                <option value="0" ${defaultMin === 0 ? 'selected' : ''}>0</option>
+                                <option value="1" ${defaultMin === 1 ? 'selected' : ''}>1</option>
+                            </select>
+                        </div>
+                        <span class="text-slate-300 mt-4">→</span>
+                        <div>
+                            <label class="text-xs text-slate-400 font-semibold block mb-1">Max</label>
+                            <select class="scale-max p-2 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none">
+                                ${[2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}" ${defaultMax === n ? 'selected' : ''}>${n}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <div class="flex-1">
+                            <label class="text-xs text-slate-400 font-semibold block mb-1">Min label (optional)</label>
+                            <input type="text" class="scale-min-label w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs outline-none focus:border-[#0a2540]"
+                                placeholder="e.g. Poor" value="${defaultMinLabel}">
+                        </div>
+                        <div class="flex-1">
+                            <label class="text-xs text-slate-400 font-semibold block mb-1">Max label (optional)</label>
+                            <input type="text" class="scale-max-label w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs outline-none focus:border-[#0a2540]"
+                                placeholder="e.g. Excellent" value="${defaultMaxLabel}">
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getOptionsFromItem(fieldItem, type) {
+            if (!['multiple_choice', 'checkboxes', 'dropdown'].includes(type)) return [];
+            return Array.from(fieldItem.querySelectorAll('.option-input'))
+                .map(inp => inp.value.trim()).filter(v => v);
+        }
+
+        function getScaleFromItem(fieldItem) {
+            const minEl = fieldItem.querySelector('.scale-min');
+            if (!minEl) return null;
+            return {
+                min: parseInt(minEl.value),
+                max: parseInt(fieldItem.querySelector('.scale-max').value),
+                minLabel: fieldItem.querySelector('.scale-min-label')?.value.trim() || '',
+                maxLabel: fieldItem.querySelector('.scale-max-label')?.value.trim() || '',
+            };
+        }
+
+        // ── Drag & Drop ───────────────────────────────────────────────────
+        function onDragStart(e) { dragSrcEl = this; this.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); }
+        function onDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; document.querySelectorAll('.field-item').forEach(el => el.classList.remove('drag-over')); this.classList.add('drag-over'); }
+        function onDrop(e) { e.preventDefault(); if (dragSrcEl !== this) { const all = [...fieldList.querySelectorAll('.field-item')]; const si = all.indexOf(dragSrcEl); const ti = all.indexOf(this); si < ti ? fieldList.insertBefore(dragSrcEl, this.nextSibling) : fieldList.insertBefore(dragSrcEl, this); } document.querySelectorAll('.field-item').forEach(el => el.classList.remove('drag-over')); }
+        function onDragEnd() { this.classList.remove('dragging'); document.querySelectorAll('.field-item').forEach(el => el.classList.remove('drag-over')); }
+
+        // ── Slug ──────────────────────────────────────────────────────────
+        slugInput.addEventListener('input', () => {
+            slugPreview.textContent = slugInput.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-') || '...';
+        });
+
+        // ── Payment toggle ────────────────────────────────────────────────
+        requiresPaymentCheckbox.addEventListener('change', () => {
+            paymentFieldsDiv.classList.toggle('hidden', !requiresPaymentCheckbox.checked);
+        });
+
+        function updateReceivePreview() {
+            const val = parseFloat(priceInput.value) || 0;
+            let fee = val * 0.015;
+            if (val >= 2500) fee += 100;
+            if (fee > 2000) fee = 2000;
+            const net = Math.max(0, val - fee - 40);
+            receivePreview.textContent = `You receive: ₦${net.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`;
+        }
+        priceInput.addEventListener('input', updateReceivePreview);
+
+        // ── Load form data ────────────────────────────────────────────────
+        async function loadForm() {
+            if (!FORM_ID) { loadingState.textContent = 'No form ID provided.'; return; }
+
+            const { data: form, error: formError } = await supabase
+                .from('forms').select('*').eq('id', FORM_ID).single();
+            if (formError || !form) { loadingState.textContent = 'Form not found.'; return; }
+
+            const { data: fields } = await supabase
+                .from('form_fields').select('*').eq('form_id', FORM_ID).order('field_order', { ascending: true });
+
+            // Populate basic fields
+            document.getElementById('title').value = form.title || '';
+            document.getElementById('description').value = form.description || '';
+            slugInput.value = form.slug || '';
+            slugPreview.textContent = form.slug || '...';
+            document.getElementById('whatsapp_link').value = form.whatsapp_link || '';
+
+            requiresPaymentCheckbox.checked = form.requires_payment || false;
+            if (form.requires_payment) {
+                paymentFieldsDiv.classList.remove('hidden');
+                priceInput.value = form.price ? (form.price / 100) : '';
+                updateReceivePreview();
+            }
+
+            // Populate fields
+            (fields || []).forEach(field => {
+                createFieldItem(
+                    field.field_label,
+                    field.field_type,
+                    field.is_required,
+                    field.options || [],
+                    field.scale_config || null,
+                    field.id
+                );
+            });
+
+            loadingState.classList.add('hidden');
+            formWrapper.classList.remove('hidden');
+        }
+
+        // ── Save ──────────────────────────────────────────────────────────
+        formEditor.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            saveFormBtn.disabled = true;
+            saveFormBtn.textContent = 'Saving...';
+
+            try {
+                const requiresPayment = requiresPaymentCheckbox.checked;
+                const inputVal = parseFloat(priceInput.value) || 0;
+                let price = 0, base_price = 0, platform_fee = 0;
+
+                if (requiresPayment) {
+                    let paystackFee = inputVal * 0.015;
+                    if (inputVal >= 2500) paystackFee += 100;
+                    if (paystackFee > 2000) paystackFee = 2000;
+                    price = Math.round(inputVal * 100);
+                    base_price = Math.round((inputVal - paystackFee - 40) * 100);
+                    platform_fee = 4000;
+                    if (price < 100) throw new Error("Price must be at least ₦1.");
+                }
+
+                const updatedForm = {
+                    title: document.getElementById('title').value.trim(),
+                    description: document.getElementById('description').value.trim(),
+                    slug: slugInput.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-'),
+                    whatsapp_link: document.getElementById('whatsapp_link').value.trim(),
+                    requires_payment: requiresPayment,
+                    price, base_price, platform_fee
+                };
+
+                const { error: updateError } = await supabase.from('forms').update(updatedForm).eq('id', FORM_ID);
+                if (updateError) throw new Error(updateError.message);
+
+                // Delete existing fields and re-insert (simplest reliable approach)
+                await supabase.from('form_fields').delete().eq('form_id', FORM_ID);
+
+                const newFields = [];
+                let order = 0;
+                let hasError = false;
+
+                fieldList.querySelectorAll('.field-item').forEach(fieldItem => {
+                    if (hasError) return;
+                    const label = fieldItem.querySelector('[data-field-prop="label"]').value.trim();
+                    const type = fieldItem.querySelector('[data-field-prop="type"]').value;
+                    const required = fieldItem.querySelector('[data-field-prop="required"]').checked;
+                    if (!label) { hasError = true; throw new Error("All fields must have a label."); }
+                    const key = label.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+                    let options = null, scale_config = null;
+                    if (['multiple_choice', 'checkboxes', 'dropdown'].includes(type)) {
+                        options = getOptionsFromItem(fieldItem, type);
+                        if (options.length === 0) { hasError = true; throw new Error(`"${label}" needs at least one option.`); }
+                    }
+                    if (type === 'linear_scale') scale_config = getScaleFromItem(fieldItem);
+                    newFields.push({ form_id: FORM_ID, field_key: key, field_label: label, field_type: type, is_required: required, options, scale_config, field_order: order++ });
+                });
+
+                if (newFields.length > 0) {
+                    const { error: fieldsError } = await supabase.from('form_fields').insert(newFields);
+                    if (fieldsError) throw new Error(fieldsError.message);
+                }
+
+                showMessage('message-area', 'Form updated successfully!', false);
+                setTimeout(() => window.location.href = '/admin.html', 1500);
+
+            } catch (error) {
+                showMessage('message-area', error.message, true);
+            } finally {
+                saveFormBtn.textContent = 'Save Changes';
+                saveFormBtn.disabled = false;
+            }
+        });
+
+        // ── Init ──────────────────────────────────────────────────────────
+        async function init() {
+            user = await requireAuth();
+            if (!user) return;
+            await loadForm();
+        }
+        init();
+    </script>
+</body>
+</html>
