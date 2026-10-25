@@ -84,6 +84,10 @@
                                     <input type="number" id="price" min="100" class="input-primary pl-10" placeholder="5000">
                                 </div>
                                 <p id="receive-preview" class="text-xs font-bold text-emerald-600 mt-2 text-right"></p>
+                                <div class="flex items-center justify-between pt-2">
+                                    <label class="text-sm text-slate-600 cursor-pointer" for="pass_fees">Let registrant pay transaction charges</label>
+                                    <input type="checkbox" id="pass_fees" class="w-4 h-4 rounded text-[#0a2540] focus:ring-[#0a2540] cursor-pointer">
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -166,6 +170,10 @@
         const saveFormBtn = document.getElementById('save-form-btn');
         const receivePreview = document.getElementById('receive-preview');
         const priceInput = document.getElementById('price');
+        const passFeesCheckbox = document.getElementById('pass_fees');
+        let lastEnteredBase = 0;
+        let loadedCheckoutPrice = 0;
+        let suppressFeeToggle = false;
 
         let user = null;
         let fieldCounter = 0;
@@ -426,20 +434,57 @@
             slugPreview.textContent = slugInput.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-') || '...';
         });
 
-        // ── Payment toggle ────────────────────────────────────────────────
-        requiresPaymentCheckbox.addEventListener('change', () => {
-            paymentFieldsDiv.classList.toggle('hidden', !requiresPaymentCheckbox.checked);
-        });
+        // ── Payment settings (same fee rules as Create Form) ──
+        function calculatePaystackFee(amount) {
+            let fee = amount * 0.015;
+            if (amount >= 2500) fee += 100;
+            return Math.min(fee, 2000);
+        }
+
+        function calculateTotalFees(amount) {
+            return calculatePaystackFee(amount) + 40;
+        }
+
+        function calculateGrossFromNet(targetNet) {
+            const target = Math.max(0, Number(targetNet) || 0);
+            let gross = Math.ceil(target);
+            while (gross - calculateTotalFees(gross) < target) gross++;
+            return gross;
+        }
 
         function updateReceivePreview() {
-            const val = parseFloat(priceInput.value) || 0;
-            let fee = val * 0.015;
-            if (val >= 2500) fee += 100;
-            if (fee > 2000) fee = 2000;
-            const net = Math.max(0, val - fee - 40);
+            const amount = Number(priceInput.value) || 0;
+            const net = Math.max(0, amount - calculateTotalFees(amount));
             receivePreview.textContent = `You receive: ₦${net.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`;
         }
-        priceInput.addEventListener('input', updateReceivePreview);
+
+        requiresPaymentCheckbox.addEventListener('change', () => {
+            paymentFieldsDiv.classList.toggle('hidden', !requiresPaymentCheckbox.checked);
+            priceInput.required = requiresPaymentCheckbox.checked;
+            updateReceivePreview();
+        });
+
+        priceInput.addEventListener('input', () => {
+            const value = Number(priceInput.value) || 0;
+            lastEnteredBase = passFeesCheckbox.checked
+                ? Math.max(0, value - calculateTotalFees(value))
+                : value;
+            updateReceivePreview();
+        });
+
+        passFeesCheckbox.addEventListener('change', () => {
+            if (suppressFeeToggle) return;
+
+            // Changing this preference is an intentional pricing action.
+            // Recalculate from the last base amount; simply opening/saving a form
+            // does not alter its existing checkout price.
+            if (passFeesCheckbox.checked) {
+                priceInput.value = calculateGrossFromNet(lastEnteredBase);
+            } else {
+                priceInput.value = Math.round(lastEnteredBase);
+            }
+            updateReceivePreview();
+        });
 
         // ── Load form data ────────────────────────────────────────────────
         async function loadForm() {
@@ -460,10 +505,30 @@
             document.getElementById('whatsapp_link').value = form.whatsapp_link || '';
 
             requiresPaymentCheckbox.checked = form.requires_payment || false;
+            suppressFeeToggle = true;
+            passFeesCheckbox.checked = form.registrant_pays_transaction_charges ?? true;
+            suppressFeeToggle = false;
+
             if (form.requires_payment) {
                 paymentFieldsDiv.classList.remove('hidden');
-                priceInput.value = form.price ? (form.price / 100) : '';
+                loadedCheckoutPrice = Number(form.price || 0) / 100;
+
+                // Preserve the exact existing checkout amount on load.
+                priceInput.value = loadedCheckoutPrice || '';
+                // This is only used if the user deliberately changes the fee preference.
+                lastEnteredBase = Number(form.base_price || 0) / 100;
+                if (!lastEnteredBase) {
+                    lastEnteredBase = passFeesCheckbox.checked
+                        ? Math.max(0, loadedCheckoutPrice - calculateTotalFees(loadedCheckoutPrice))
+                        : loadedCheckoutPrice;
+                }
+                priceInput.required = true;
                 updateReceivePreview();
+            } else {
+                paymentFieldsDiv.classList.add('hidden');
+                priceInput.required = false;
+                priceInput.value = '';
+                lastEnteredBase = 0;
             }
 
             // Populate fields
@@ -490,25 +555,26 @@
 
             try {
                 const requiresPayment = requiresPaymentCheckbox.checked;
-                const inputVal = parseFloat(priceInput.value) || 0;
+                const inputVal = Number(priceInput.value) || 0;
                 let price = 0, base_price = 0, platform_fee = 0;
 
                 if (requiresPayment) {
-                    let paystackFee = inputVal * 0.015;
-                    if (inputVal >= 2500) paystackFee += 100;
-                    if (paystackFee > 2000) paystackFee = 2000;
+                    if (inputVal < 1) throw new Error("Price must be at least ₦1.");
+
+                    // priceInput is the checkout amount. Do not gross-up on save;
+                    // that would change existing forms merely because they were edited.
                     price = Math.round(inputVal * 100);
-                    base_price = Math.round((inputVal - paystackFee - 40) * 100);
+                    base_price = Math.round((inputVal - calculateTotalFees(inputVal)) * 100);
                     platform_fee = 4000;
-                    if (price < 100) throw new Error("Price must be at least ₦1.");
                 }
 
                 const updatedForm = {
                     title: document.getElementById('title').value.trim(),
                     description: document.getElementById('description').value.trim(),
-                    slug: slugInput.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-'),
+                    slug: slugInput.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, ''),
                     whatsapp_link: document.getElementById('whatsapp_link').value.trim(),
                     requires_payment: requiresPayment,
+                    registrant_pays_transaction_charges: requiresPayment && passFeesCheckbox.checked,
                     price, base_price, platform_fee
                 };
 
