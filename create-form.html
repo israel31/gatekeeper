@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,414 +8,1003 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
+
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
-        .input-primary { width: 100%; border-radius: 0.75rem; border: 1px solid #e2e8f0; padding: 0.875rem; transition: all; }
-        .input-primary:focus { border-color: #0a2540; ring: 2px solid rgba(10, 37, 64, 0.1); outline: none; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        .input-primary {
+            width: 100%;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            padding: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .input-primary:focus {
+            border-color: #0a2540;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(10, 37, 64, 0.1);
+        }
+
+        .field-item {
+            transition: border-color 0.2s;
+        }
     </style>
 </head>
+
 <body class="min-h-screen text-slate-800 pb-12">
 
     <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
         <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
             <h1 class="text-lg font-bold text-[#0a2540] flex items-center gap-2">
-                <i data-lucide="layout-template" class="w-5 h-5"></i> Form Creator
+                <i data-lucide="layout-template" class="w-5 h-5"></i>
+                Form Creator
             </h1>
-            <a href="/admin.html" class="text-sm font-medium text-slate-500 hover:text-[#0a2540] transition">Cancel</a>
+
+            <a href="/admin.html" class="text-sm font-medium text-slate-500 hover:text-[#0a2540] transition">
+                Cancel
+            </a>
         </div>
     </header>
 
     <main class="max-w-4xl mx-auto px-4 py-8">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
-            <div id="message-area" class="hidden p-4 mb-6 rounded-xl bg-blue-50 text-blue-700 text-sm font-medium"></div>
+
+            <div id="message-area" class="hidden p-4 mb-6 rounded-xl text-sm font-medium">
+            </div>
 
             <form id="form-creator" class="space-y-12">
 
-                <div class="space-y-6">
+                <!-- BASIC DETAILS -->
+                <section class="space-y-6">
                     <div class="border-b border-slate-100 pb-4">
-                        <h3 class="text-lg font-bold text-slate-900">1. Basic Details</h3>
-                        <p class="text-sm text-slate-500">What is this registration for?</p>
+                        <h2 class="text-lg font-bold text-slate-900">1. Basic Details</h2>
+                        <p class="text-sm text-slate-500">
+                            What is this registration for?
+                        </p>
                     </div>
 
                     <div class="grid md:grid-cols-2 gap-6">
-                        <div class="md:col-span-2">
-                            <label class="block text-sm font-bold text-slate-700 mb-1">Form Title</label>
-                            <input type="text" id="title" required class="input-primary" placeholder="e.g. 2026 Cohort Registration">
-                        </div>
-                        <div class="md:col-span-2">
-                            <label class="block text-sm font-bold text-slate-700 mb-1">Description</label>
-                            <textarea id="description" rows="2" class="input-primary" placeholder="Brief details shown on the public page."></textarea>
-                        </div>
-                        <div class="md:col-span-2">
-                            <label class="block text-sm font-bold text-slate-700 mb-1">Unique Link Slug</label>
-                            <div class="flex items-center">
-                                <span class="bg-slate-50 border border-r-0 border-slate-200 text-slate-500 px-3 py-3.5 rounded-l-xl text-sm">/f/</span>
-                                <input type="text" id="slug" required class="input-primary rounded-l-none" placeholder="your-event-name">
-                            </div>
-                            <p class="text-xs text-slate-400 mt-1">Preview: /f/<span id="slug-preview">...</span></p>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="space-y-6">
+                        <div class="md:col-span-2">
+                            <label for="title" class="block text-sm font-bold text-slate-700 mb-1">
+                                Form Title
+                            </label>
+                            <input type="text" id="title" required class="input-primary"
+                                placeholder="e.g. 2026 Cohort Registration">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="description" class="block text-sm font-bold text-slate-700 mb-1">
+                                Description
+                            </label>
+                            <textarea id="description" rows="3" class="input-primary"
+                                placeholder="Brief details shown on the public page."></textarea>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="slug" class="block text-sm font-bold text-slate-700 mb-1">
+                                Unique Link Slug
+                            </label>
+
+                            <div class="flex items-center">
+                                <span
+                                    class="bg-slate-50 border border-r-0 border-slate-200 text-slate-500 px-3 py-3.5 rounded-l-xl text-sm">
+                                    /f/
+                                </span>
+
+                                <input type="text" id="slug" required pattern="[a-zA-Z0-9-]+"
+                                    class="input-primary rounded-l-none" placeholder="your-event-name">
+                            </div>
+
+                            <p class="text-xs text-slate-400 mt-1">
+                                Preview: /f/<span id="slug-preview">...</span>
+                            </p>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- PAYMENT -->
+                <section class="space-y-6">
                     <div class="border-b border-slate-100 pb-4">
-                        <h3 class="text-lg font-bold text-slate-900">2. Payment & Success</h3>
-                        <p class="text-sm text-slate-500">Set pricing and where users go after registering.</p>
+                        <h2 class="text-lg font-bold text-slate-900">2. Payment & Success</h2>
+                        <p class="text-sm text-slate-500">
+                            Set pricing and where users go after registering.
+                        </p>
                     </div>
 
                     <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+
                         <div class="flex items-center justify-between mb-4">
-                            <label class="text-sm font-bold text-slate-900">Require Payment?</label>
-                            <input type="checkbox" id="requires_payment" checked class="w-5 h-5 rounded text-[#0a2540] focus:ring-[#0a2540]">
+                            <label for="requires_payment" class="text-sm font-bold text-slate-900">
+                                Require Payment?
+                            </label>
+
+                            <input type="checkbox" id="requires_payment" checked class="w-5 h-5 rounded text-[#0a2540]">
                         </div>
 
                         <div id="payment-fields" class="space-y-4">
+
                             <div>
-                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Price (Naira)</label>
+                                <label for="price" class="block text-xs font-bold uppercase text-slate-500 mb-1">
+                                    Price (Naira)
+                                </label>
+
                                 <div class="relative">
                                     <span class="absolute left-4 top-3.5 text-slate-400">₦</span>
-                                    <input type="number" id="price" required min="100" value="5000" class="input-primary pl-10" placeholder="5000">
+
+                                    <input type="number" id="price" required min="100" value="5000"
+                                        class="input-primary pl-10" placeholder="5000">
                                 </div>
-                                </div>
+
+                                <p id="receive-preview" class="text-xs font-bold text-emerald-600 mt-2 text-right">
+                                    You receive: ₦4,785
+                                </p>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-2">
+                                <label for="pass_fees" class="text-sm text-slate-600 cursor-pointer">
+                                    Let registrant pay transaction charges
+                                </label>
+
+                                <input type="checkbox" id="pass_fees"
+                                    class="w-4 h-4 rounded text-[#0a2540] cursor-pointer">
+                            </div>
+
+                            <p class="text-xs text-slate-400">
+                                Fee calculation will be reviewed separately to ensure
+                                Create Form and Edit Form use the same pricing rules.
+                            </p>
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-1">Redirect URL (Web Link or WhatsApp Group)</label>
-                        <input type="url" id="whatsapp_link" required class="input-primary" placeholder="https://chat.whatsapp.com/...">
-                        <p class="text-xs text-slate-400 mt-1">Users are sent here after successful submission/payment.</p>
+                        <label for="whatsapp_link" class="block text-sm font-bold text-slate-700 mb-1">
+                            Redirect URL (Web Link or WhatsApp Group)
+                        </label>
+
+                        <input type="url" id="whatsapp_link" required class="input-primary"
+                            placeholder="https://chat.whatsapp.com/...">
+
+                        <p class="text-xs text-slate-400 mt-1">
+                            Users are sent here after successful submission/payment.
+                        </p>
                     </div>
-                </div>
+                </section>
 
-                <div class="space-y-6">
-                    <div class="border-b border-slate-100 pb-4 flex justify-between items-end">
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900">3. Custom Fields</h3>
-                            <p class="text-sm text-slate-500">Add questions beyond Name & Email.</p>
-                        </div>
+                <!-- CUSTOM FIELDS -->
+                <section class="space-y-6">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h2 class="text-lg font-bold text-slate-900">3. Custom Fields</h2>
+                        <p class="text-sm text-slate-500">
+                            Add questions beyond Full Name and Email Address.
+                        </p>
                     </div>
 
-                    <div id="field-list" class="space-y-3">
-                        </div>
+                    <div id="field-list" class="space-y-4"></div>
 
-                    <button type="button" id="add-field-btn" class="w-full py-3 border-2 border-dashed border-slate-300 rounded-xl text-slate-500 font-bold hover:border-[#0a2540] hover:text-[#0a2540] transition flex items-center justify-center gap-2">
-                        <i data-lucide="plus-circle" class="w-5 h-5"></i> Add Question
+                    <button type="button" id="add-field-btn"
+                        class="w-full py-3 border-2 border-dashed border-slate-300 rounded-xl text-slate-500 font-bold hover:border-[#0a2540] hover:text-[#0a2540] transition flex items-center justify-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        Add Question
                     </button>
-                </div>
+                </section>
 
+                <!-- SUBMIT -->
                 <div class="pt-6 border-t border-slate-100">
-                    <button type="submit" id="save-form-btn" class="w-full py-4 bg-[#0a2540] text-white font-bold rounded-xl shadow-lg shadow-blue-900/20 hover:bg-[#163a5f] transition">
+                    <button type="submit" id="save-form-btn"
+                        class="w-full py-4 bg-[#0a2540] text-white font-bold rounded-xl shadow-lg hover:bg-[#163a5f] transition">
                         Launch Form
                     </button>
                 </div>
+
             </form>
         </div>
     </main>
+
     <script type="module">
-        import { supabase, requireAuth, showMessage } from '/js/utils.js';
+        import {
+            supabase,
+            requireAuth,
+            showMessage
+        } from '/js/utils.js';
+
         lucide.createIcons();
 
-        // --- DOM Elements ---
+        // --------------------------------------------------
+        // DOM REFERENCES
+        // --------------------------------------------------
+
         const formCreator = document.getElementById('form-creator');
         const slugInput = document.getElementById('slug');
         const slugPreview = document.getElementById('slug-preview');
         const requiresPaymentCheckbox = document.getElementById('requires_payment');
         const paymentFields = document.getElementById('payment-fields');
+        const priceInput = document.getElementById('price');
+        const passFeesCheckbox = document.getElementById('pass_fees');
+        const receivePreview = document.getElementById('receive-preview');
         const fieldList = document.getElementById('field-list');
         const addFieldBtn = document.getElementById('add-field-btn');
         const saveFormBtn = document.getElementById('save-form-btn');
-        let user = null; let fieldCounter = 0;
+
+        let user = null;
+        let fieldCounter = 0;
+        let lastEnteredBase = 5000;
+
+        const FIELD_TYPES = [
+            { value: 'text', label: 'Short Text' },
+            { value: 'paragraph', label: 'Paragraph' },
+            { value: 'multiple_choice', label: 'Multiple Choice' },
+            { value: 'checkboxes', label: 'Checkboxes' },
+            { value: 'dropdown', label: 'Dropdown' },
+            { value: 'linear_scale', label: 'Linear Scale' },
+            { value: 'date', label: 'Date' },
+            { value: 'time', label: 'Time' },
+            { value: 'number', label: 'Number' },
+            { value: 'email', label: 'Email' }
+        ];
+
+        // --------------------------------------------------
+        // HELPERS
+        // --------------------------------------------------
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[char]);
+        }
+
+        function sanitizeSlug(value) {
+            return value.trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9-]/g, '-')
+                .replace(/-+/g, '-')
+                .replace(/^-|-$/g, '');
+        }
+
+        function makeFieldKey(label) {
+            return label.trim()
+                .toLowerCase()
+                .replace(/\s+/g, '_')
+                .replace(/[^a-z0-9_]/g, '');
+        }
 
         function createPreviewField(label, type) {
             const previewField = document.createElement('div');
-            previewField.className = 'flex items-center gap-3 p-4 bg-slate-50 rounded-xl opacity-60 border border-slate-100';
-            previewField.innerHTML = `
-                <div class="flex-1 font-medium text-slate-700 text-sm">${label}</div>
-                <div class="px-2 py-1 bg-slate-200 rounded text-xs text-slate-500 uppercase font-bold">${type}</div>
-                <div class="text-xs text-emerald-600 font-bold">Required</div>
-            `;
+            previewField.className =
+                'flex items-center gap-3 p-4 bg-slate-50 rounded-xl opacity-60 border border-slate-100';
+
+            const labelElement = document.createElement('div');
+            labelElement.className = 'flex-1 font-medium text-slate-700 text-sm';
+            labelElement.textContent = label;
+
+            const typeElement = document.createElement('div');
+            typeElement.className =
+                'px-2 py-1 bg-slate-200 rounded text-xs text-slate-500 uppercase font-bold';
+            typeElement.textContent = type;
+
+            const requiredElement = document.createElement('div');
+            requiredElement.className = 'text-xs text-emerald-600 font-bold';
+            requiredElement.textContent = 'Required';
+
+            previewField.append(labelElement, typeElement, requiredElement);
             fieldList.appendChild(previewField);
         }
 
-        function createFieldItem(fieldLabel = '', fieldType = 'text', isRequired = true) {
+        // --------------------------------------------------
+        // FIELD CREATION
+        // --------------------------------------------------
+
+        function createFieldItem(
+            fieldLabel = '',
+            fieldType = 'text',
+            isRequired = true,
+            existingOptions = [],
+            existingScale = null
+        ) {
             fieldCounter++;
-            const fieldKey = `custom_${fieldCounter}`;
+
             const fieldItem = document.createElement('div');
-            fieldItem.className = 'p-4 bg-white border border-slate-200 rounded-xl shadow-sm space-y-3 relative group';
-            fieldItem.dataset.key = fieldKey;
+            fieldItem.className =
+                'field-item p-4 bg-white border border-slate-200 rounded-xl shadow-sm space-y-3 relative';
+            fieldItem.dataset.key = `custom_${fieldCounter}`;
 
             fieldItem.innerHTML = `
-                <div class="flex flex-col md:flex-row gap-3">
-                    <input type="text" class="flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white outline-none focus:border-[#0a2540]" placeholder="Question Label (e.g. Phone Number)" value="${fieldLabel}" required data-field-prop="label">
-                    <select class="md:w-32 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none" data-field-prop="type">
-                        <option value="text" ${fieldType === 'text' ? 'selected' : ''}>Text</option>
-                        <option value="email" ${fieldType === 'email' ? 'selected' : ''}>Email</option>
-                        <option value="number" ${fieldType === 'number' ? 'selected' : ''}>Number</option>
-                        <option value="dropdown" ${fieldType === 'dropdown' ? 'selected' : ''}>Dropdown</option>
-                    </select>
-                </div>
-                
-                <div class="dropdown-options-container hidden flex flex-col gap-2 pl-4 border-l-2 border-slate-100">
-                    <button type="button" class="add-option-btn text-xs font-bold text-[#0a2540] hover:underline">+ Add Option</button>
-                </div>
+            <div class="flex flex-col md:flex-row gap-3">
+                <input
+                    type="text"
+                    class="field-label flex-1 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white outline-none focus:border-[#0a2540]"
+                    placeholder="Question Label (e.g. Phone Number)"
+                    required
+                    data-field-prop="label"
+                >
 
-                <div class="flex items-center justify-between pt-1">
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" ${isRequired ? 'checked' : ''} class="w-4 h-4 rounded text-[#0a2540]" data-field-prop="required">
-                        <span class="text-xs font-medium text-slate-600">Required Field</span>
-                    </label>
-                    <button type="button" class="text-red-400 hover:text-red-600 text-xs font-bold uppercase transition" onclick="this.closest('div[data-key]').remove()">Remove</button>
-                </div>
-            `;
+                <select
+                    class="field-type md:w-48 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none"
+                    data-field-prop="type">
+                    ${FIELD_TYPES.map(type => `
+                        <option value="${type.value}">
+                            ${type.label}
+                        </option>
+                    `).join('')}
+                </select>
+            </div>
+
+            <div class="field-configuration"></div>
+
+            <div class="flex items-center justify-between pt-1">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox"
+                           class="w-4 h-4 rounded text-[#0a2540]"
+                           data-field-prop="required">
+                    <span class="text-xs font-medium text-slate-600">
+                        Required Field
+                    </span>
+                </label>
+
+                <button type="button"
+                        class="remove-field text-red-400 hover:text-red-600 text-xs font-bold uppercase transition">
+                    Remove
+                </button>
+            </div>
+        `;
+
+            const labelInput = fieldItem.querySelector('[data-field-prop="label"]');
+            const typeSelect = fieldItem.querySelector('[data-field-prop="type"]');
+            const requiredInput = fieldItem.querySelector('[data-field-prop="required"]');
+            const configuration = fieldItem.querySelector('.field-configuration');
+
+            // Use DOM properties rather than injecting user-provided labels into HTML.
+            labelInput.value = fieldLabel;
+            typeSelect.value = fieldType;
+            requiredInput.checked = isRequired;
+
+            function renderConfiguration(type, options = [], scale = null) {
+                configuration.innerHTML = '';
+
+                if (['multiple_choice', 'checkboxes', 'dropdown'].includes(type)) {
+                    renderChoiceOptions(configuration, type, options);
+                } else if (type === 'linear_scale') {
+                    renderLinearScale(configuration, scale);
+                }
+            }
+
+            typeSelect.addEventListener('change', () => {
+                renderConfiguration(typeSelect.value);
+            });
+
+            fieldItem.querySelector('.remove-field').addEventListener('click', () => {
+                fieldItem.remove();
+            });
+
+            renderConfiguration(fieldType, existingOptions, existingScale);
 
             fieldList.appendChild(fieldItem);
 
-            const typeSelect = fieldItem.querySelector('[data-field-prop="type"]');
-            const optionsContainer = fieldItem.querySelector('.dropdown-options-container');
+            lucide.createIcons();
 
-            typeSelect.addEventListener('change', (e) => {
-                if (e.target.value === 'dropdown') {
-                    optionsContainer.classList.remove('hidden');
-                    if (!optionsContainer.querySelector('input')) addDropdownOption(optionsContainer);
-                } else {
-                    optionsContainer.classList.add('hidden');
-                    optionsContainer.querySelectorAll('input').forEach(inp => inp.remove());
-                }
-            });
-
-            const addBtn = optionsContainer.querySelector('.add-option-btn');
-            addBtn.addEventListener('click', () => addDropdownOption(optionsContainer));
             return fieldItem;
         }
 
-        function addDropdownOption(container) {
-            const optionInput = document.createElement('input');
-            optionInput.type = 'text';
-            optionInput.className = 'p-2 border border-slate-200 rounded-lg text-xs dropdown-option';
-            optionInput.placeholder = `Option ${container.querySelectorAll('.dropdown-option').length + 1}`;
-            container.insertBefore(optionInput, container.querySelector('.add-option-btn'));
+        // --------------------------------------------------
+        // MULTIPLE CHOICE / CHECKBOXES / DROPDOWN OPTIONS
+        // --------------------------------------------------
+
+        function renderChoiceOptions(container, type, existingOptions = []) {
+            const isDropdown = type === 'dropdown';
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'pl-3 border-l-2 border-slate-100 space-y-3';
+
+            const heading = document.createElement('p');
+            heading.className = 'text-xs font-bold text-slate-500';
+            heading.textContent = isDropdown
+                ? 'Dropdown options'
+                : type === 'checkboxes'
+                    ? 'Checkbox options'
+                    : 'Answer options';
+
+            const optionsList = document.createElement('div');
+            optionsList.className = 'options-list space-y-2';
+
+            const addOptionButton = document.createElement('button');
+            addOptionButton.type = 'button';
+            addOptionButton.className =
+                'text-xs font-bold text-[#0a2540] hover:underline';
+
+            addOptionButton.textContent = '+ Add option';
+
+            wrapper.append(heading, optionsList, addOptionButton);
+
+            if (isDropdown) {
+                const bulkToggle = document.createElement('button');
+                bulkToggle.type = 'button';
+                bulkToggle.className =
+                    'block text-xs font-bold text-slate-500 hover:text-[#0a2540]';
+                bulkToggle.textContent = 'Paste all options at once';
+
+                const bulkArea = document.createElement('div');
+                bulkArea.className = 'hidden space-y-2';
+
+                const bulkInput = document.createElement('textarea');
+                bulkInput.rows = 4;
+                bulkInput.className =
+                    'w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs';
+                bulkInput.placeholder =
+                    'Enter one option per line, or separate options with commas.';
+
+                const bulkActions = document.createElement('div');
+                bulkActions.className = 'flex gap-2';
+
+                const confirmButton = document.createElement('button');
+                confirmButton.type = 'button';
+                confirmButton.className =
+                    'text-xs font-bold text-white bg-[#0a2540] px-3 py-2 rounded-lg';
+                confirmButton.textContent = 'Add All';
+
+                const cancelButton = document.createElement('button');
+                cancelButton.type = 'button';
+                cancelButton.className =
+                    'text-xs font-bold text-slate-500 px-3 py-2 rounded-lg border';
+                cancelButton.textContent = 'Cancel';
+
+                bulkActions.append(confirmButton, cancelButton);
+                bulkArea.append(bulkInput, bulkActions);
+                wrapper.append(bulkToggle, bulkArea);
+
+                bulkToggle.addEventListener('click', () => {
+                    bulkArea.classList.toggle('hidden');
+                    bulkToggle.classList.toggle('hidden');
+
+                    if (!bulkArea.classList.contains('hidden')) {
+                        bulkInput.focus();
+                    }
+                });
+
+                cancelButton.addEventListener('click', () => {
+                    bulkArea.classList.add('hidden');
+                    bulkToggle.classList.remove('hidden');
+                    bulkInput.value = '';
+                });
+
+                confirmButton.addEventListener('click', () => {
+                    const raw = bulkInput.value.trim();
+                    if (!raw) return;
+
+                    const parts = raw.includes('\n')
+                        ? raw.split(/\r?\n/)
+                        : raw.split(',');
+
+                    const cleaned = parts.map(value => value.trim()).filter(Boolean);
+
+                    if (!cleaned.length) return;
+
+                    optionsList.innerHTML = '';
+
+                    cleaned.forEach(addOption);
+
+                    bulkInput.value = '';
+                    bulkArea.classList.add('hidden');
+                    bulkToggle.classList.remove('hidden');
+                });
+            }
+
+            function addOption(value = '') {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2';
+
+                const symbol = document.createElement('span');
+                symbol.className = 'text-slate-400 text-sm w-5 text-center';
+                symbol.textContent = type === 'multiple_choice'
+                    ? '○'
+                    : type === 'checkboxes'
+                        ? '☐'
+                        : '▾';
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className =
+                    'option-input flex-1 p-2 border border-slate-200 bg-slate-50 rounded-lg text-xs focus:bg-white outline-none';
+                input.placeholder = `Option ${optionsList.children.length + 1}`;
+                input.value = value;
+
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className =
+                    'text-slate-400 hover:text-red-500 px-2';
+                removeButton.textContent = '×';
+                removeButton.setAttribute('aria-label', 'Remove option');
+
+                removeButton.addEventListener('click', () => row.remove());
+
+                row.append(symbol, input, removeButton);
+                optionsList.appendChild(row);
+            }
+
+            if (existingOptions.length) {
+                existingOptions.forEach(addOption);
+            } else {
+                addOption();
+            }
+
+            addOptionButton.addEventListener('click', () => addOption());
+
+            container.appendChild(wrapper);
         }
 
-        function gatherFormData() {
-            const formData = {
-                title: document.getElementById('title').value.trim(),
-                description: document.getElementById('description').value.trim(),
-                slug: slugInput.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-'),
-                whatsapp_link: document.getElementById('whatsapp_link').value.trim(),
-                user_id: user.id, is_open: true
+        // --------------------------------------------------
+        // LINEAR SCALE CONFIGURATION
+        // --------------------------------------------------
+
+        function renderLinearScale(container, existingScale = null) {
+            const scale = existingScale || {};
+
+            const minValue = Number(scale.min ?? 1);
+            const maxValue = Number(scale.max ?? 5);
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'pl-3 border-l-2 border-slate-100 space-y-3';
+
+            wrapper.innerHTML = `
+            <p class="text-xs font-bold text-slate-500">Scale configuration</p>
+
+            <div class="flex items-end gap-3">
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1">
+                        Minimum
+                    </label>
+
+                    <select class="scale-min p-2 bg-slate-50 border border-slate-200 rounded-lg text-sm">
+                        <option value="0" ${minValue === 0 ? 'selected' : ''}>0</option>
+                        <option value="1" ${minValue === 1 ? 'selected' : ''}>1</option>
+                    </select>
+                </div>
+
+                <span class="text-slate-400 pb-2">to</span>
+
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1">
+                        Maximum
+                    </label>
+
+                    <select class="scale-max p-2 bg-slate-50 border border-slate-200 rounded-lg text-sm">
+                        ${[2, 3, 4, 5, 6, 7, 8, 9, 10].map(number => `
+                            <option value="${number}"
+                                ${maxValue === number ? 'selected' : ''}>
+                                ${number}
+                            </option>
+                        `).join('')}
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1">
+                        Minimum label (optional)
+                    </label>
+
+                    <input type="text"
+                           class="scale-min-label w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                           placeholder="e.g. Poor">
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-400 font-semibold mb-1">
+                        Maximum label (optional)
+                    </label>
+
+                    <input type="text"
+                           class="scale-max-label w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                           placeholder="e.g. Excellent">
+                </div>
+            </div>
+        `;
+
+            wrapper.querySelector('.scale-min-label').value = scale.minLabel || '';
+            wrapper.querySelector('.scale-max-label').value = scale.maxLabel || '';
+
+            const minSelect = wrapper.querySelector('.scale-min');
+            const maxSelect = wrapper.querySelector('.scale-max');
+
+            minSelect.addEventListener('change', () => {
+                if (Number(maxSelect.value) <= Number(minSelect.value)) {
+                    maxSelect.value = String(Number(minSelect.value) + 1);
+                }
+            });
+
+            container.appendChild(wrapper);
+        }
+
+        // --------------------------------------------------
+        // COLLECT FIELD CONFIGURATION
+        // --------------------------------------------------
+
+        function getOptionsFromItem(fieldItem, type) {
+            if (!['multiple_choice', 'checkboxes', 'dropdown'].includes(type)) {
+                return null;
+            }
+
+            return Array.from(fieldItem.querySelectorAll('.option-input'))
+                .map(input => input.value.trim())
+                .filter(Boolean);
+        }
+
+        function getScaleFromItem(fieldItem) {
+            const minElement = fieldItem.querySelector('.scale-min');
+
+            if (!minElement) return null;
+
+            return {
+                min: Number(minElement.value),
+                max: Number(fieldItem.querySelector('.scale-max').value),
+                minLabel:
+                    fieldItem.querySelector('.scale-min-label').value.trim(),
+                maxLabel:
+                    fieldItem.querySelector('.scale-max-label').value.trim()
             };
-            formData.requires_payment = requiresPaymentCheckbox.checked;
+        }
 
-            // --- UPDATED PAYMENT LOGIC START ---
+        // --------------------------------------------------
+        // PAYMENT CALCULATION
+        // Existing rules retained for now; Problem 3 will
+        // unify these rules across Create Form and Edit Form.
+        // --------------------------------------------------
+
+        function calculateFees(amount) {
+            let paystackFee = amount * 0.015;
+
+            if (amount >= 2500) {
+                paystackFee += 100;
+            }
+
+            if (paystackFee > 2000) {
+                paystackFee = 2000;
+            }
+
+            return {
+                paystack: paystackFee,
+                platform: 40,
+                total: paystackFee + 40
+            };
+        }
+
+        function calculateGrossFromNet(targetNet) {
+            let gross = (targetNet + 40) / 0.985;
+
+            if (gross >= 2500) {
+                gross = (targetNet + 40 + 100) / 0.985;
+            }
+
+            const estimatedPaystackFee =
+                (gross * 0.015) + (gross >= 2500 ? 100 : 0);
+
+            if (estimatedPaystackFee > 2000) {
+                gross = targetNet + 2000 + 40;
+            }
+
+            return Math.ceil(gross);
+        }
+
+        function updateReceivePreview() {
+            const amount = Number(priceInput.value) || 0;
+            const fees = calculateFees(amount);
+            const net = Math.max(0, amount - fees.total);
+
+            receivePreview.textContent =
+                `You receive: ₦${net.toLocaleString('en-NG', {
+                    maximumFractionDigits: 2
+                })}`;
+        }
+
+        priceInput.addEventListener('input', () => {
+            const value = Number(priceInput.value) || 0;
+
+            if (!passFeesCheckbox.checked) {
+                lastEnteredBase = value;
+            } else {
+                const fees = calculateFees(value);
+                lastEnteredBase = Math.max(0, value - fees.total);
+            }
+
+            updateReceivePreview();
+        });
+
+        passFeesCheckbox.addEventListener('change', () => {
+            if (passFeesCheckbox.checked) {
+                priceInput.value = calculateGrossFromNet(lastEnteredBase);
+            } else {
+                priceInput.value = lastEnteredBase;
+            }
+
+            updateReceivePreview();
+        });
+
+        requiresPaymentCheckbox.addEventListener('change', () => {
+            paymentFields.classList.toggle(
+                'hidden',
+                !requiresPaymentCheckbox.checked
+            );
+
+            priceInput.required = requiresPaymentCheckbox.checked;
+        });
+
+        // --------------------------------------------------
+        // SLUG PREVIEW
+        // --------------------------------------------------
+
+        slugInput.addEventListener('input', () => {
+            slugPreview.textContent = sanitizeSlug(slugInput.value) || '...';
+        });
+
+        // --------------------------------------------------
+        // FORM DATA COLLECTION
+        // --------------------------------------------------
+
+        function gatherFormData() {
+            const title = document.getElementById('title').value.trim();
+            const description =
+                document.getElementById('description').value.trim();
+            const slug = sanitizeSlug(slugInput.value);
+            const whatsappLink =
+                document.getElementById('whatsapp_link').value.trim();
+
+            if (!title) {
+                throw new Error('Please enter a form title.');
+            }
+
+            if (!slug) {
+                throw new Error('Please enter a valid form slug.');
+            }
+
+            if (!whatsappLink) {
+                throw new Error('Please enter a redirect URL.');
+            }
+
+            const formData = {
+                title,
+                description,
+                slug,
+                whatsapp_link: whatsappLink,
+                user_id: user.id,
+                is_open: true,
+                requires_payment: requiresPaymentCheckbox.checked
+            };
+
             if (formData.requires_payment) {
-                // 1. Get the raw value from the input (This is the Gross amount if box is checked)
-                const inputVal = parseFloat(document.getElementById('price').value);
-                const isPassingFees = document.getElementById('pass_fees') && document.getElementById('pass_fees').checked;
-                
-                // 2. Define our calculation variables
-                let priceToChargeUser = 0; // This goes into 'price' column (for Paystack)
-                let netEarnings = 0;       // This goes into 'base_price' column (for your records)
-                const platformFee = 40;
-                
-                if (isPassingFees) {
-                    // CASE A: User pays fees. 
-                    // The Input box ALREADY shows the inflated price (e.g., 5183)
-                    priceToChargeUser = inputVal;
-                    
-                    // We calculate backwards to find your Net Earnings
-                    // (This logic mirrors the UI calculation to ensure consistency)
-                    let paystackFee = priceToChargeUser * 0.015;
-                    if (priceToChargeUser >= 2500) paystackFee += 100;
-                    if (paystackFee > 2000) paystackFee = 2000;
-                    
-                    const totalFees = paystackFee + platformFee;
-                    netEarnings = priceToChargeUser - totalFees;
-                    
-                } else {
-                    // CASE B: You absorb fees.
-                    // The Input box shows the Base price (e.g., 5000)
-                    priceToChargeUser = inputVal;
-                    
-                    // The fees come out of your pocket, reducing your Net Earnings
-                    let paystackFee = priceToChargeUser * 0.015;
-                    if (priceToChargeUser >= 2500) paystackFee += 100;
-                    if (paystackFee > 2000) paystackFee = 2000;
+                const inputVal = Number(priceInput.value);
 
-                    const totalFees = paystackFee + platformFee;
-                    netEarnings = priceToChargeUser - totalFees;
+                if (!Number.isFinite(inputVal) || inputVal < 100) {
+                    throw new Error('Price must be at least ₦100.');
                 }
 
-                // 3. Save to formData (Converting to Kobo for DB)
-                // 'price' MUST be the total charge for the public form to work.
-                formData.price = Math.round(priceToChargeUser * 100); 
-                
-                // 'base_price' is your actual earnings (Net).
-                formData.base_price = Math.round(netEarnings * 100);
-                
-                // 'platform_fee' is tracked separately.
-                formData.platform_fee = Math.round(platformFee * 100);
+                const priceToChargeUser = inputVal;
+                const fees = calculateFees(priceToChargeUser);
+                const netEarnings = priceToChargeUser - fees.total;
 
-                if (formData.price < 100) throw new Error("Price must be at least ₦1 for payment.");
-            } else { 
-                formData.price = 0; 
+                formData.price = Math.round(priceToChargeUser * 100);
+                formData.base_price = Math.round(netEarnings * 100);
+                formData.platform_fee = 4000;
+            } else {
+                formData.price = 0;
                 formData.base_price = 0;
                 formData.platform_fee = 0;
             }
-            // --- UPDATED PAYMENT LOGIC END ---
 
-            const customFields = []; let order = 0;
-            fieldList.querySelectorAll('[data-key]').forEach(fieldItem => {
-                const label = fieldItem.querySelector('[data-field-prop="label"]').value.trim();
-                const type = fieldItem.querySelector('[data-field-prop="type"]').value;
-                const required = fieldItem.querySelector('[data-field-prop="required"]').checked;
-                if (!label) throw new Error("All custom fields must have a label.");
-                const key = label.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
-                let options = [];
-                if (type === 'dropdown') {
-                    options = Array.from(fieldItem.querySelectorAll('.dropdown-option')).map(opt => opt.value.trim()).filter(val => val !== '');
-                    if (options.length === 0) throw new Error(`Dropdown field "${label}" must have at least one option.`);
+            const customFields = [];
+            const usedKeys = new Set();
+
+            const fieldItems = Array.from(
+                fieldList.querySelectorAll('.field-item')
+            );
+
+            fieldItems.forEach((fieldItem, index) => {
+                const label =
+                    fieldItem.querySelector('[data-field-prop="label"]')
+                        .value.trim();
+
+                const type =
+                    fieldItem.querySelector('[data-field-prop="type"]').value;
+
+                const required =
+                    fieldItem.querySelector('[data-field-prop="required"]')
+                        .checked;
+
+                if (!label) {
+                    throw new Error('All custom fields must have a label.');
                 }
-                customFields.push({ field_key: key, field_label: label, field_type: type, is_required: required, options: options, field_order: order++ });
+
+                const key = makeFieldKey(label);
+
+                if (!key) {
+                    throw new Error(
+                        `The question "${label}" needs a valid label.`
+                    );
+                }
+
+                if (usedKeys.has(key)) {
+                    throw new Error(
+                        `Two questions produce the same field key "${key}". Please use different labels.`
+                    );
+                }
+
+                usedKeys.add(key);
+
+                let options = null;
+                let scale_config = null;
+
+                if (['multiple_choice', 'checkboxes', 'dropdown'].includes(type)) {
+                    options = getOptionsFromItem(fieldItem, type);
+
+                    if (!options || options.length === 0) {
+                        throw new Error(
+                            `"${label}" needs at least one answer option.`
+                        );
+                    }
+
+                    if (new Set(options.map(option => option.toLowerCase())).size
+                        !== options.length) {
+                        throw new Error(
+                            `"${label}" contains duplicate options. Please remove duplicates.`
+                        );
+                    }
+                }
+
+                if (type === 'linear_scale') {
+                    scale_config = getScaleFromItem(fieldItem);
+
+                    if (!scale_config) {
+                        throw new Error(
+                            `Please configure the scale for "${label}".`
+                        );
+                    }
+
+                    if (scale_config.max <= scale_config.min) {
+                        throw new Error(
+                            `The maximum for "${label}" must be greater than the minimum.`
+                        );
+                    }
+                }
+
+                customFields.push({
+                    field_key: key,
+                    field_label: label,
+                    field_type: type,
+                    is_required: required,
+                    options,
+                    scale_config,
+                    field_order: index
+                });
             });
+
             return { formData, customFields };
         }
 
-        addFieldBtn.addEventListener('click', () => { createFieldItem(); });
-        requiresPaymentCheckbox.addEventListener('change', () => {
-            if (requiresPaymentCheckbox.checked) { paymentFields.classList.remove('hidden'); } else { paymentFields.classList.add('hidden'); }
-        });
-        slugInput.addEventListener('input', () => {
-            const sanitizedSlug = slugInput.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
-            slugPreview.textContent = sanitizedSlug || '...';
+        // --------------------------------------------------
+        // ADD FIELD
+        // --------------------------------------------------
+
+        addFieldBtn.addEventListener('click', () => {
+            createFieldItem();
         });
 
-        formCreator.addEventListener('submit', async (e) => {
-            e.preventDefault(); saveFormBtn.disabled = true; saveFormBtn.textContent = 'Saving...';
-            let data; try { data = gatherFormData(); } catch (error) { showMessage('message-area', error.message, true); saveFormBtn.textContent = 'Launch Form'; saveFormBtn.disabled = false; return; }
+        // --------------------------------------------------
+        // SAVE FORM
+        // --------------------------------------------------
+
+        formCreator.addEventListener('submit', async event => {
+            event.preventDefault();
+
+            saveFormBtn.disabled = true;
+            saveFormBtn.textContent = 'Saving...';
+
+            let formCreated = false;
+            let createdFormId = null;
 
             try {
-                const { data: formResult, error: formError } = await supabase.from('forms').insert(data.formData).select('id, slug').single();
-                if (formError) throw new Error(formError.message);
-                if (data.customFields.length > 0) {
-                    const fieldsToInsert = data.customFields.map(field => ({ ...field, form_id: formResult.id }));
-                    const { error: fieldsError } = await supabase.from('form_fields').insert(fieldsToInsert);
-                    if (fieldsError) throw new Error(fieldsError.message);
+                const data = gatherFormData();
+
+                const {
+                    data: formResult,
+                    error: formError
+                } = await supabase
+                    .from('forms')
+                    .insert(data.formData)
+                    .select('id, slug')
+                    .single();
+
+                if (formError) {
+                    throw new Error(formError.message);
                 }
-                showMessage('message-area', `Form created!`, false);
-                setTimeout(() => { window.location.href = '/admin.html'; }, 2000);
-            } catch (error) { showMessage('message-area', error.message, true); } finally { saveFormBtn.textContent = 'Launch Form'; saveFormBtn.disabled = false; }
+
+                formCreated = true;
+                createdFormId = formResult.id;
+
+                if (data.customFields.length > 0) {
+                    const fieldsToInsert = data.customFields.map(field => ({
+                        ...field,
+                        form_id: formResult.id
+                    }));
+
+                    const {
+                        error: fieldsError
+                    } = await supabase
+                        .from('form_fields')
+                        .insert(fieldsToInsert);
+
+                    if (fieldsError) {
+                        // Avoid leaving a form with missing custom fields.
+                        const { error: cleanupError } = await supabase
+                            .from('forms')
+                            .delete()
+                            .eq('id', formResult.id);
+
+                        if (cleanupError) {
+                            console.error(
+                                'Could not clean up the incomplete form:',
+                                cleanupError
+                            );
+                        }
+
+                        throw new Error(
+                            `The form could not save its questions: ${fieldsError.message}`
+                        );
+                    }
+                }
+
+                showMessage('message-area', 'Form created successfully!', false);
+
+                setTimeout(() => {
+                    window.location.href = '/admin.html';
+                }, 1500);
+
+            } catch (error) {
+                console.error('Create form error:', error);
+
+                showMessage(
+                    'message-area',
+                    error.message || 'An unexpected error occurred.',
+                    true
+                );
+            } finally {
+                saveFormBtn.textContent = 'Launch Form';
+                saveFormBtn.disabled = false;
+            }
         });
 
+        // --------------------------------------------------
+        // INITIALIZE
+        // --------------------------------------------------
+
         async function init() {
-            user = await requireAuth(); if (!user) return;
-            createPreviewField('Full Name', 'text'); createPreviewField('Email Address', 'email');
+            user = await requireAuth();
+
+            if (!user) return;
+
+            createPreviewField('Full Name', 'text');
+            createPreviewField('Email Address', 'email');
+
             createFieldItem('Phone Number', 'text', true);
 
-            // --- PAYSTACK FEE LOGIC INJECTION START ---
-            const priceInput = document.getElementById('price');
-            const paymentContainer = document.getElementById('payment-fields');
-            
-            // 1. Create the "Pass Fees" Checkbox
-            const feeToggleContainer = document.createElement('div');
-            feeToggleContainer.className = 'flex items-center justify-between pt-2';
-            feeToggleContainer.innerHTML = `
-                <label class="text-sm text-slate-600 cursor-pointer" for="pass_fees">
-                    Let registrant pay transaction charges
-                </label>
-                <input type="checkbox" id="pass_fees" class="w-4 h-4 rounded text-[#0a2540] focus:ring-[#0a2540] cursor-pointer">
-            `;
-            paymentContainer.appendChild(feeToggleContainer);
+            updateReceivePreview();
 
-            // 2. Create the "You Receive" Live Text
-            const receiveText = document.createElement('p');
-            receiveText.id = 'receive-preview';
-            receiveText.className = 'text-xs font-bold text-emerald-600 mt-2 text-right';
-            receiveText.innerText = 'You receive: ₦5,000'; // Default
-            priceInput.parentElement.parentElement.appendChild(receiveText);
-
-            // 3. Logic & Event Listeners
-            const PASS_FEES_CHECKBOX = document.getElementById('pass_fees');
-            let lastEnteredBase = 5000;
-
-            function calculateFees(amount) {
-                // Paystack: 1.5% + 100 (if >= 2500), Cap 2000
-                let paystackFee = amount * 0.015;
-                if (amount >= 2500) paystackFee += 100;
-                if (paystackFee > 2000) paystackFee = 2000;
-                
-                return {
-                    paystack: paystackFee,
-                    platform: 40,
-                    total_fees: paystackFee + 40
-                };
+            if (!requiresPaymentCheckbox.checked) {
+                paymentFields.classList.add('hidden');
+                priceInput.required = false;
             }
-
-            function calculateGrossFromNet(targetNet) {
-                // Estimate Gross (Try without flat fee first)
-                let gross = (targetNet + 40) / 0.985;
-                
-                // Check if result hits threshold for N100 flat fee
-                if (gross >= 2500) {
-                    gross = (targetNet + 40 + 100) / 0.985;
-                }
-
-                // Check Cap (Paystack max 2000)
-                const estimatedFee = (gross * 0.015) + (gross >= 2500 ? 100 : 0);
-                if (estimatedFee > 2000) {
-                    gross = targetNet + 2000 + 40;
-                }
-
-                return Math.ceil(gross);
-            }
-
-            function updateDisplay() {
-                const currentVal = parseFloat(priceInput.value) || 0;
-                const isPassing = PASS_FEES_CHECKBOX.checked;
-                let netAmount = 0;
-
-                if (isPassing) {
-                    // Logic: Input is Gross. Net = Gross - Fees
-                    const fees = calculateFees(currentVal);
-                    netAmount = currentVal - fees.total_fees;
-                } else {
-                    // Logic: Input is Base/Gross. Net = Gross - Fees
-                    const fees = calculateFees(currentVal);
-                    netAmount = currentVal - fees.total_fees;
-                }
-
-                if (netAmount < 0) netAmount = 0;
-                receiveText.innerText = `You receive: ₦${netAmount.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`;
-            }
-
-            priceInput.addEventListener('input', (e) => {
-                const val = parseFloat(e.target.value) || 0;
-                if (!PASS_FEES_CHECKBOX.checked) {
-                    lastEnteredBase = val;
-                } else {
-                    // If checked, reverse calc base just for state tracking
-                    const fees = calculateFees(val);
-                    lastEnteredBase = val - fees.total_fees; 
-                }
-                updateDisplay();
-            });
-
-            PASS_FEES_CHECKBOX.addEventListener('change', () => {
-                if (PASS_FEES_CHECKBOX.checked) {
-                    // Switch ON: Inflate price so user pays fees
-                    const newGross = calculateGrossFromNet(lastEnteredBase);
-                    priceInput.value = newGross;
-                } else {
-                    // Switch OFF: Restore base amount
-                    priceInput.value = lastEnteredBase;
-                }
-                updateDisplay();
-            });
-
-            // Initialize on load
-            updateDisplay();
-            // --- PAYSTACK FEE LOGIC INJECTION END ---
         }
+
         init();
     </script>
+
 </body>
+
 </html>
