@@ -63,8 +63,14 @@
 
                 <div class="space-y-1.5">
                     <label for="password" class="text-xs font-bold text-slate-500 uppercase ml-1">Password</label>
-                    <input type="password" id="password" required placeholder="••••••••"
+                    <input type="password" id="password" placeholder="••••••••"
                         class="block w-full rounded-xl border-slate-200 bg-slate-50 p-3.5 text-slate-900 input-focus border transition-all">
+                    <!-- Forgot password link — only visible in login mode -->
+                    <div id="forgot-wrapper" class="text-right mt-1">
+                        <a href="#" id="forgot-link" class="text-xs text-slate-400 hover:text-[#0a2540] transition-colors">
+                            Forgot password?
+                        </a>
+                    </div>
                 </div>
 
                 <div id="message-area" class="text-sm font-medium hidden p-4 rounded-xl text-center"></div>
@@ -88,6 +94,9 @@
         const messageArea = document.getElementById('message-area');
         const tabLogin = document.getElementById('tab-login');
         const tabSignup = document.getElementById('tab-signup');
+        const forgotWrapper = document.getElementById('forgot-wrapper');
+        const forgotLink = document.getElementById('forgot-link');
+        const passwordInput = document.getElementById('password');
 
         let isLoginMode = true;
 
@@ -96,18 +105,24 @@
             isLoginMode = login;
             formEl.reset();
             messageArea.classList.add('hidden');
-            
+
+            // Show/hide forgot password link and toggle password requirement
             if (isLoginMode) {
+                forgotWrapper.classList.remove('hidden');
+                passwordInput.required = true;
+
                 tabLogin.className = 'flex-1 py-4 text-sm font-bold uppercase tracking-wider tab-active transition-all';
                 tabSignup.className = 'flex-1 py-4 text-sm font-bold uppercase tracking-wider tab-inactive transition-all';
                 loginBtn.textContent = 'Log In';
                 loginBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
                 loginBtn.classList.add('bg-[#0a2540]', 'hover:bg-[#163a5f]');
             } else {
+                forgotWrapper.classList.add('hidden');
+                passwordInput.required = true;
+
                 tabLogin.className = 'flex-1 py-4 text-sm font-bold uppercase tracking-wider tab-inactive transition-all';
                 tabSignup.className = 'flex-1 py-4 text-sm font-bold uppercase tracking-wider tab-active transition-all';
                 loginBtn.textContent = 'Create Account';
-                // Use Emerald for Signup to differentiate
                 loginBtn.classList.remove('bg-[#0a2540]', 'hover:bg-[#163a5f]');
                 loginBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
             }
@@ -115,6 +130,31 @@
 
         tabLogin.addEventListener('click', () => toggleMode(true));
         tabSignup.addEventListener('click', () => toggleMode(false));
+
+        // Forgot password handler
+        forgotLink.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+
+            if (!email) {
+                showMessage('message-area', 'Enter your email address above first.', true);
+                return;
+            }
+
+            forgotLink.textContent = 'Sending...';
+
+            const { error } = await auth.resetPasswordForEmail(email, {
+                redirectTo: window.location.origin + '/reset-password.html',
+            });
+
+            if (error) {
+                showMessage('message-area', error.message, true);
+                forgotLink.textContent = 'Forgot password?';
+            } else {
+                showMessage('message-area', 'Password reset link sent! Check your email.', false);
+                forgotLink.textContent = 'Forgot password?';
+            }
+        });
 
         // Check session
         auth.getUser().then(({ data: { user } }) => {
@@ -138,18 +178,18 @@
                     if (error) throw new Error(error.message);
                     window.location.href = '/admin.html';
                 } else {
-                    // Signup Logic (Added)
+                    // Signup Logic
                     const { data, error } = await supabase.auth.signUp({ email, password });
                     if (error) throw new Error(error.message);
                     
-                    showMessage('message-area', 'Account created! Please check your email to confirm.', false); // False = Success (Green)
+                    showMessage('message-area', 'Account created! Please check your email to confirm.', false);
                     loginBtn.textContent = 'Check Email';
                     return; 
                 }
 
             } catch (error) {
                 console.error('Auth Error:', error);
-                showMessage('message-area', error.message, true); // True = Error (Red)
+                showMessage('message-area', error.message, true);
                 loginBtn.textContent = originalText;
                 loginBtn.disabled = false;
             }

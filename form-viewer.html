@@ -1,160 +1,811 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registration Portal</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
         body {
             font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
             background-image: radial-gradient(circle at top right, #e2e8f0 0%, #f8fafc 100%);
         }
-        .brand-bg { background-color: #0a2540; }
-        .btn-primary { background-color: #10b981; }
-        .btn-primary:hover { background-color: #059669; }
-        /* Smooth fade in */
-        .fade-in { animation: fadeIn 0.5s ease-in-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .brand-bg {
+            background-color: #0a2540;
+        }
+
+        .btn-primary {
+            background-color: #10b981;
+        }
+
+        .btn-primary:hover {
+            background-color: #059669;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        input[type="radio"],
+        input[type="checkbox"] {
+            cursor: pointer;
+        }
     </style>
 </head>
 
 <body class="min-h-screen flex flex-col items-center justify-center p-4 md:p-6">
 
+    <!-- Loading -->
     <div id="loading" class="flex flex-col items-center justify-center space-y-4 animate-pulse">
         <div class="h-12 w-12 border-4 border-slate-200 border-t-[#0a2540] rounded-full animate-spin"></div>
-        <div class="text-slate-500 font-medium">Loading details...</div>
+        <div id="loading-text" class="text-slate-500 font-medium">
+            Loading details...
+        </div>
     </div>
 
-    <div id="closed-message" class="hidden w-full max-w-lg bg-white shadow-2xl rounded-3xl overflow-hidden border border-slate-100 fade-in">
+    <!-- Closed / unavailable message -->
+    <div id="closed-message"
+        class="hidden w-full max-w-lg bg-white shadow-2xl rounded-3xl overflow-hidden border border-slate-100 fade-in">
+
         <div class="p-10 text-center">
             <div class="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m0-6V7m0 10a9 9 0 110-18 9 9 0 010 18z" />
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 15v2m0-6V7m0 10a9 9 0 110-18 9 9 0 010 18z" />
                 </svg>
             </div>
-            <h1 class="text-2xl font-bold text-slate-900 mb-2">Registration Closed</h1>
+
+            <h1 id="closed-title" class="text-2xl font-bold text-slate-900 mb-2">
+                Registration Closed
+            </h1>
+
             <p id="closed-text" class="text-slate-500 leading-relaxed"></p>
         </div>
     </div>
 
-    <div id="form-container" class="hidden w-full max-w-xl bg-white shadow-2xl rounded-3xl overflow-hidden border border-slate-100 fade-in my-8">
-        
+    <!-- Registration form -->
+    <div id="form-container"
+        class="hidden w-full max-w-xl bg-white shadow-2xl rounded-3xl overflow-hidden border border-slate-100 fade-in my-8">
+
         <div class="brand-bg p-8 text-center relative overflow-hidden">
-            <div class="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
-            <h1 id="form-title" class="text-2xl md:text-3xl font-bold text-white relative z-10 tracking-tight"></h1>
-            <p id="form-description" class="text-slate-300 mt-2 text-sm md:text-base relative z-10 leading-relaxed max-w-md mx-auto"></p>
+            <div
+                class="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+            </div>
+
+            <h1 id="form-title" class="text-2xl md:text-3xl font-bold text-white relative z-10 tracking-tight">
+            </h1>
+
+            <p id="form-description"
+                class="text-slate-300 mt-2 text-sm md:text-base relative z-10 leading-relaxed max-w-md mx-auto">
+            </p>
         </div>
 
         <form id="registration-form" class="p-6 md:p-8 space-y-6">
-            
+
+            <!-- Standard fields -->
             <div class="space-y-5">
+
                 <div class="group">
-                    <label for="name" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1 ml-1">Full Name</label>
-                    <input type="text" id="name" required placeholder="e.g. John Doe"
+                    <label for="name"
+                        class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1 ml-1">
+                        Full Name
+                    </label>
+
+                    <input type="text" id="name" name="name" required autocomplete="name" placeholder="e.g. John Doe"
                         class="block w-full rounded-xl border-slate-200 bg-slate-50 p-4 text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all outline-none border">
                 </div>
 
                 <div class="group">
-                    <label for="email" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1 ml-1">Email Address</label>
-                    <input type="email" id="email" required placeholder="john@example.com"
+                    <label for="email"
+                        class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1 ml-1">
+                        Email Address
+                    </label>
+
+                    <input type="email" id="email" name="email" required autocomplete="email"
+                        placeholder="john@example.com"
                         class="block w-full rounded-xl border-slate-200 bg-slate-50 p-4 text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all outline-none border">
                 </div>
+
             </div>
 
-            <div id="dynamic-fields-container" class="space-y-5 pt-2">
-                </div>
+            <!-- Dynamic custom fields -->
+            <div id="dynamic-fields-container" class="space-y-5 pt-2"></div>
 
-            <div id="message-area" class="text-sm font-medium hidden p-4 rounded-xl bg-slate-100 text-center"></div>
+            <!-- Feedback -->
+            <div id="message-area" role="alert" aria-live="polite"
+                class="text-sm font-medium hidden p-4 rounded-xl bg-slate-100 text-center">
+            </div>
 
+            <!-- Submit -->
             <div class="pt-4">
+
                 <button type="submit" id="submit-button"
                     class="w-full py-4 px-6 rounded-xl shadow-lg shadow-emerald-500/20 text-lg font-bold text-white btn-primary active:scale-[0.98] transition-all flex items-center justify-center">
-                    <span>Complete Registration</span>
-                    <span id="price-display" class="ml-2 bg-emerald-800/20 px-2 py-0.5 rounded text-sm text-white">...</span>
+
+                    <span id="submit-label">Complete Registration</span>
+
+                    <span id="price-display" class="ml-2 bg-emerald-800/20 px-2 py-0.5 rounded text-sm text-white">
+                        ...
+                    </span>
                 </button>
-                <p class="text-center text-xs text-slate-400 mt-4 flex items-center justify-center gap-1">
-                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+
+                <p id="payment-note"
+                    class="text-center text-xs text-slate-400 mt-4 flex items-center justify-center gap-1">
+
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
+                            clip-rule="evenodd" />
+                    </svg>
+
                     Secure SSL Payment
                 </p>
+
             </div>
         </form>
     </div>
 
     <script type="module">
-        import { supabase, showMessage, SUPABASE_URL } from '/js/utils.js';
-        // ... (Keep the rest of your form-viewer logic exactly as is) ...
-        const urlParams = new URLSearchParams(window.location.search);
-        const SLUG = urlParams.get('slug'); 
+        import {
+            supabase,
+            showMessage,
+            SUPABASE_URL
+        } from '/js/utils.js';
+
+        // --------------------------------------------------
+        // 1. Identify the form slug
+        // Supports:
+        // /f/test1
+        // /form-viewer.html?slug=test1
+        // --------------------------------------------------
+
+        let SLUG = null;
+
+        if (window.location.pathname.startsWith('/f/')) {
+            SLUG = window.location.pathname
+                .slice(3)
+                .split('/')[0];
+        } else {
+            const urlParams = new URLSearchParams(window.location.search);
+            SLUG = urlParams.get('slug');
+        }
 
         const loadingEl = document.getElementById('loading');
+        const loadingText = document.getElementById('loading-text');
         const closedMsgEl = document.getElementById('closed-message');
+        const closedTitleEl = document.getElementById('closed-title');
         const formContainerEl = document.getElementById('form-container');
         const formEl = document.getElementById('registration-form');
         const dynamicFieldsContainer = document.getElementById('dynamic-fields-container');
         const submitBtn = document.getElementById('submit-button');
+        const submitLabel = document.getElementById('submit-label');
         const messageArea = document.getElementById('message-area');
         const priceDisplay = document.getElementById('price-display');
+        const paymentNote = document.getElementById('payment-note');
 
         let FORM_CONFIG = null;
+        let isSubmitting = false;
 
-        const formatCurrency = (kobo) => {
-            if (typeof kobo !== 'number') return 'N/A';
-            const naira = kobo / 100;
-            return new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(naira);
+        // ============================================
+// REGISTRATION DRAFT AUTOSAVE
+// ============================================
+
+let draftStorageKey = null;
+let draftSaveTimer = null;
+
+function getDraftKey(formId) {
+    return `gatekeeper_draft_${formId}`;
+}
+
+// Save the current registration responses.
+function saveDraft(force = false) {
+    if (!FORM_CONFIG || !draftStorageKey || (isSubmitting && !force)) return;
+
+    try {
+        const draft = {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            answers: collectCustomAnswers(FORM_CONFIG.fields),
+            updated_at: new Date().toISOString()
         };
 
-        function renderDynamicFields(fields) {
-            dynamicFieldsContainer.innerHTML = '';
-            fields.sort((a, b) => a.field_order - b.field_order).forEach(field => {
-                const required = field.is_required ? 'required' : '';
-                const div = document.createElement('div');
-                div.className = "group"; // Apply grouping style
+        localStorage.setItem(
+            draftStorageKey,
+            JSON.stringify(draft)
+        );
 
-                const labelHTML = `<label for="${field.field_key}" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1 ml-1">${field.field_label}</label>`;
+    } catch (error) {
+        console.warn('Could not save registration draft:', error);
+    }
+}
 
-                if (field.field_type === 'dropdown') {
-                    div.innerHTML = `
-                        ${labelHTML}
-                        <div class="relative">
-                            <select id="${field.field_key}" ${required} class="block w-full rounded-xl border-slate-200 bg-slate-50 p-4 text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all outline-none border appearance-none">
-                                <option value="" disabled selected>Select an option</option>
-                                ${field.options?.map(opt => `<option value="${opt}">${opt}</option>`).join('') || ''}
-                            </select>
-                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                            </div>
-                        </div>
-                    `;
-                } else {
-                    div.innerHTML = `
-                        ${labelHTML}
-                        <input type="${field.field_type}" id="${field.field_key}" ${required} class="block w-full rounded-xl border-slate-200 bg-slate-50 p-4 text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all outline-none border">
-                    `;
+// Debounce saving to avoid writing on every keystroke.
+function scheduleDraftSave() {
+    if (!draftStorageKey || isSubmitting) return;
+
+    clearTimeout(draftSaveTimer);
+
+    draftSaveTimer = setTimeout(saveDraft, 350);
+}
+
+// Restore previously saved responses.
+function restoreDraft() {
+    if (!draftStorageKey) return;
+
+    try {
+        const rawDraft = localStorage.getItem(draftStorageKey);
+
+        if (!rawDraft) return;
+
+        const draft = JSON.parse(rawDraft);
+
+        if (!draft || typeof draft !== 'object') return;
+
+        // Restore standard fields.
+        document.getElementById('name').value = draft.name || '';
+        document.getElementById('email').value = draft.email || '';
+
+        const answers = draft.answers || {};
+
+        FORM_CONFIG.fields.forEach((field) => {
+            const key = String(field.field_key || '');
+            const type = field.field_type || 'text';
+            const savedValue = answers[key];
+
+            if (savedValue === undefined || savedValue === null) return;
+
+            // Restore radio buttons.
+            if (
+                type === 'multiple_choice' ||
+                type === 'linear_scale'
+            ) {
+                dynamicFieldsContainer
+                    .querySelectorAll('input[type="radio"]')
+                    .forEach((input) => {
+                        if (input.name === key) {
+                            input.checked =
+                                input.value === String(savedValue);
+                        }
+                    });
+            }
+
+            // Restore checkboxes.
+            else if (type === 'checkboxes') {
+                const selectedValues = Array.isArray(savedValue)
+                    ? savedValue.map(String)
+                    : [];
+
+                dynamicFieldsContainer
+                    .querySelectorAll('input[type="checkbox"]')
+                    .forEach((input) => {
+                        if (input.name === key) {
+                            input.checked =
+                                selectedValues.includes(input.value);
+                        }
+                    });
+            }
+
+            // Restore text, email, number, dropdown, date, time, etc.
+            else {
+                const control = document.getElementById(key);
+
+                if (control) {
+                    control.value = String(savedValue);
                 }
-                dynamicFieldsContainer.appendChild(div);
+            }
+        });
+
+        // Show a small restoration notice.
+        const notice = document.createElement('p');
+
+        notice.className =
+            'mx-6 md:mx-8 mt-5 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800';
+
+        notice.textContent =
+            'Your previously saved responses have been restored. You can review and continue your registration.';
+
+        formContainerEl.insertBefore(notice, formEl);
+
+    } catch (error) {
+        console.warn('Could not restore registration draft:', error);
+    }
+}
+
+// Clear the current form's saved draft.
+function clearCurrentDraft() {
+    if (!draftStorageKey) return;
+
+    try {
+        localStorage.removeItem(draftStorageKey);
+    } catch (error) {
+        console.warn('Could not clear registration draft:', error);
+    }
+}
+
+// Associate a payment reference with its saved draft.
+// This allows the thank-you page to clear the correct draft
+// only after payment has been verified.
+function rememberDraftForPayment(reference) {
+    if (!reference || !draftStorageKey) return;
+
+    try {
+        localStorage.setItem(
+            `gatekeeper_pending_ref_${reference}`,
+            draftStorageKey
+        );
+    } catch (error) {
+        console.warn('Could not link payment reference to draft:', error);
+    }
+}
+
+        const CONTROL_CLASSES =
+            "block w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all outline-none";
+
+        const CHOICE_CLASSES =
+            "flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-700";
+
+        // --------------------------------------------------
+        // 2. Utilities
+        // --------------------------------------------------
+
+        function formatCurrency(kobo) {
+            const amount = Number(kobo);
+
+            if (!Number.isFinite(amount)) {
+                return 'N/A';
+            }
+
+            return new Intl.NumberFormat('en-NG', {
+                style: 'currency',
+                currency: 'NGN'
+            }).format(amount / 100);
+        }
+
+        function showClosedMessage(title, message) {
+            loadingEl.classList.add('hidden');
+            formContainerEl.classList.add('hidden');
+            closedMsgEl.classList.remove('hidden');
+
+            closedTitleEl.textContent = title;
+            document.getElementById('closed-text').textContent = message;
+        }
+
+        function makeFieldLabel(text, htmlFor = null) {
+            const label = document.createElement('label');
+
+            label.className =
+                "block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 ml-1";
+
+            label.textContent = text || 'Question';
+
+            if (htmlFor) {
+                label.htmlFor = htmlFor;
+            }
+
+            return label;
+        }
+
+        function makeChoice(fieldKey, value, type, text, required = false) {
+            const label = document.createElement('label');
+            label.className = CHOICE_CLASSES;
+
+            const input = document.createElement('input');
+            input.type = type;
+            input.name = fieldKey;
+            input.value = value;
+            input.className = "h-4 w-4 accent-emerald-600 shrink-0";
+
+            if (type === 'radio' && required) {
+                input.required = true;
+            }
+
+            const span = document.createElement('span');
+            span.className = "text-sm";
+            span.textContent = text;
+
+            label.append(input, span);
+
+            return { label, input };
+        }
+
+        // --------------------------------------------------
+        // 3. Render all custom field types
+        // --------------------------------------------------
+
+        function renderDynamicFields(fields) {
+            dynamicFieldsContainer.replaceChildren();
+
+            const sortedFields = [...fields].sort(
+                (a, b) => (a.field_order || 0) - (b.field_order || 0)
+            );
+
+            sortedFields.forEach((field) => {
+                const key = String(field.field_key || '');
+                const type = field.field_type || 'text';
+                const required = Boolean(field.is_required);
+
+                const options = Array.isArray(field.options)
+                    ? field.options
+                    : [];
+
+                const wrapper = document.createElement('div');
+                wrapper.className = "group";
+
+                wrapper.appendChild(
+                    makeFieldLabel(field.field_label, key)
+                );
+
+                // Short answer
+                if (type === 'text') {
+                    const input = document.createElement('input');
+
+                    input.type = 'text';
+                    input.id = key;
+                    input.name = key;
+                    input.required = required;
+                    input.placeholder = 'Your answer';
+                    input.className = CONTROL_CLASSES;
+
+                    wrapper.appendChild(input);
+                }
+
+                // Email
+                else if (type === 'email') {
+                    const input = document.createElement('input');
+
+                    input.type = 'email';
+                    input.id = key;
+                    input.name = key;
+                    input.required = required;
+                    input.placeholder = 'name@example.com';
+                    input.autocomplete = 'off';
+                    input.className = CONTROL_CLASSES;
+
+                    wrapper.appendChild(input);
+                }
+
+                // Number
+                else if (type === 'number') {
+                    const input = document.createElement('input');
+
+                    input.type = 'number';
+                    input.id = key;
+                    input.name = key;
+                    input.required = required;
+                    input.step = 'any';
+                    input.placeholder = 'Enter a number';
+                    input.className = CONTROL_CLASSES;
+
+                    wrapper.appendChild(input);
+                }
+
+                // Paragraph / long answer
+                else if (type === 'paragraph') {
+                    const textarea = document.createElement('textarea');
+
+                    textarea.id = key;
+                    textarea.name = key;
+                    textarea.rows = 4;
+                    textarea.required = required;
+                    textarea.placeholder = 'Your answer';
+                    textarea.className = CONTROL_CLASSES;
+                    textarea.style.resize = 'vertical';
+
+                    wrapper.appendChild(textarea);
+                }
+
+                // Dropdown
+                else if (type === 'dropdown') {
+                    const select = document.createElement('select');
+
+                    select.id = key;
+                    select.name = key;
+                    select.required = required;
+                    select.className = CONTROL_CLASSES;
+
+                    const placeholder = document.createElement('option');
+                    placeholder.value = '';
+                    placeholder.textContent = 'Select an option';
+                    placeholder.disabled = true;
+                    placeholder.selected = true;
+
+                    select.appendChild(placeholder);
+
+                    options.forEach((option) => {
+                        const optionEl = document.createElement('option');
+                        optionEl.value = String(option);
+                        optionEl.textContent = String(option);
+
+                        select.appendChild(optionEl);
+                    });
+
+                    wrapper.appendChild(select);
+                }
+
+                // Multiple choice: choose one option
+                else if (type === 'multiple_choice') {
+                    const group = document.createElement('div');
+                    group.className = 'space-y-2';
+
+                    options.forEach((option) => {
+                        const choice = makeChoice(
+                            key,
+                            String(option),
+                            'radio',
+                            String(option),
+                            required
+                        );
+
+                        group.appendChild(choice.label);
+                    });
+
+                    if (options.length === 0) {
+                        const message = document.createElement('p');
+                        message.className = 'text-sm text-slate-400';
+                        message.textContent = 'No options have been configured for this question.';
+                        group.appendChild(message);
+                    }
+
+                    wrapper.appendChild(group);
+                }
+
+                // Checkboxes: choose multiple options
+                else if (type === 'checkboxes') {
+                    const group = document.createElement('div');
+                    group.className = 'space-y-2';
+
+                    const checkboxes = [];
+
+                    options.forEach((option) => {
+                        const choice = makeChoice(
+                            key,
+                            String(option),
+                            'checkbox',
+                            String(option)
+                        );
+
+                        checkboxes.push(choice.input);
+                        group.appendChild(choice.label);
+                    });
+
+                    if (required && checkboxes.length > 0) {
+                        const validateGroup = () => {
+                            const hasSelection = checkboxes.some(
+                                checkbox => checkbox.checked
+                            );
+
+                            checkboxes[0].setCustomValidity(
+                                hasSelection
+                                    ? ''
+                                    : 'Please select at least one option.'
+                            );
+                        };
+
+                        group.addEventListener('change', validateGroup);
+                        validateGroup();
+                    }
+
+                    if (options.length === 0) {
+                        const message = document.createElement('p');
+                        message.className = 'text-sm text-slate-400';
+                        message.textContent = 'No options have been configured for this question.';
+                        group.appendChild(message);
+                    }
+
+                    wrapper.appendChild(group);
+                }
+
+                // Linear scale
+                else if (type === 'linear_scale') {
+                    const config = field.scale_config || {};
+
+                    const minNumber = Number(config.min);
+                    const maxNumber = Number(config.max);
+
+                    const min = Number.isFinite(minNumber)
+                        ? minNumber
+                        : 1;
+
+                    const max = Number.isFinite(maxNumber) && maxNumber >= min
+                        ? maxNumber
+                        : 5;
+
+                    const labels = document.createElement('div');
+                    labels.className =
+                        'flex justify-between gap-3 text-xs text-slate-500 mb-2';
+
+                    const minLabel = document.createElement('span');
+                    minLabel.textContent = config.minLabel || String(min);
+
+                    const maxLabel = document.createElement('span');
+                    maxLabel.textContent = config.maxLabel || String(max);
+
+                    labels.append(minLabel, maxLabel);
+                    wrapper.appendChild(labels);
+
+                    const choices = document.createElement('div');
+                    choices.className = 'flex flex-wrap gap-2';
+
+                    // Keep the generated range bounded.
+                    const lastValue = Math.min(max, min + 99);
+
+                    for (let value = min; value <= lastValue; value++) {
+                        const label = document.createElement('label');
+
+                        label.className =
+                            'flex flex-col items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-700';
+
+                        const radio = document.createElement('input');
+                        radio.type = 'radio';
+                        radio.name = key;
+                        radio.value = String(value);
+                        radio.required = required && value === min;
+                        radio.className = 'h-4 w-4 accent-emerald-600';
+
+                        const number = document.createElement('span');
+                        number.textContent = String(value);
+
+                        label.append(radio, number);
+                        choices.appendChild(label);
+                    }
+
+                    wrapper.appendChild(choices);
+                }
+
+                // Date
+                else if (type === 'date') {
+                    const input = document.createElement('input');
+
+                    input.type = 'date';
+                    input.id = key;
+                    input.name = key;
+                    input.required = required;
+                    input.className = CONTROL_CLASSES;
+
+                    wrapper.appendChild(input);
+                }
+
+                // Time
+                else if (type === 'time') {
+                    const input = document.createElement('input');
+
+                    input.type = 'time';
+                    input.id = key;
+                    input.name = key;
+                    input.required = required;
+                    input.className = CONTROL_CLASSES;
+
+                    wrapper.appendChild(input);
+                }
+
+                // Safe fallback for any unexpected field type
+                else {
+                    const input = document.createElement('input');
+
+                    input.type = 'text';
+                    input.id = key;
+                    input.name = key;
+                    input.required = required;
+                    input.placeholder = 'Your answer';
+                    input.className = CONTROL_CLASSES;
+
+                    wrapper.appendChild(input);
+                }
+
+                dynamicFieldsContainer.appendChild(wrapper);
             });
         }
 
-        formEl.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!FORM_CONFIG) return;
+        // --------------------------------------------------
+        // 4. Collect answers correctly
+        // --------------------------------------------------
 
+        function collectCustomAnswers(fields) {
+            const answers = {};
+
+            fields.forEach((field) => {
+                const key = String(field.field_key || '');
+                const type = field.field_type || 'text';
+
+                // Single-answer radio fields and scales
+                if (
+                    type === 'multiple_choice' ||
+                    type === 'linear_scale'
+                ) {
+                    const selected = [
+                        ...dynamicFieldsContainer.querySelectorAll(
+                            'input[type="radio"]'
+                        )
+                    ].find(
+                        input => input.name === key && input.checked
+                    );
+
+                    answers[key] = selected ? selected.value : '';
+                }
+
+                // Multiple selected checkbox values
+                else if (type === 'checkboxes') {
+                    answers[key] = [
+                        ...dynamicFieldsContainer.querySelectorAll(
+                            'input[type="checkbox"]'
+                        )
+                    ]
+                        .filter(
+                            input => input.name === key && input.checked
+                        )
+                        .map(input => input.value);
+                }
+
+                // Text, paragraph, email, number, date, time, dropdown
+                else {
+                    const control = document.getElementById(key);
+
+                    answers[key] = control
+                        ? control.value.trim()
+                        : '';
+                }
+            });
+
+            return answers;
+        }
+
+        // Automatically save responses whenever someone types,
+// selects an option, or changes a field.
+formEl.addEventListener('input', scheduleDraftSave);
+formEl.addEventListener('change', scheduleDraftSave);
+
+        // --------------------------------------------------
+        // 5. Submit registration
+        // --------------------------------------------------
+
+        formEl.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            if (!FORM_CONFIG || isSubmitting) {
+                return;
+            }
+
+            isSubmitting = true;
             submitBtn.disabled = true;
             messageArea.classList.add('hidden');
-            const originalBtnText = submitBtn.innerHTML;
-            submitBtn.innerHTML = `<span class="flex items-center gap-2"><div class="w-4 h-4 border-2 border-white/50 border-t-white rounded-full animate-spin"></div> Processing...</span>`;
+
+            submitLabel.textContent = 'Processing...';
+            priceDisplay.textContent = '';
+
+            const spinner = document.createElement('span');
+            spinner.className =
+                'inline-block w-4 h-4 mr-2 border-2 border-white/50 border-t-white rounded-full animate-spin';
+
+            submitLabel.prepend(spinner);
 
             try {
-                const customAnswers = {};
-                FORM_CONFIG.fields.forEach(field => {
-                    const fieldEl = document.getElementById(field.field_key);
-                    if (!fieldEl) return;
-                    let value = field.field_type === 'dropdown' ? (fieldEl.options[fieldEl.selectedIndex]?.value || '') : fieldEl.value.trim();
-                    customAnswers[field.field_key] = value;
-                });
+                const customAnswers = collectCustomAnswers(
+                    FORM_CONFIG.fields
+                );
 
                 const submissionData = {
                     form_id: FORM_CONFIG.id,
@@ -163,54 +814,200 @@
                     answers: JSON.stringify(customAnswers)
                 };
 
-                const edgeFunctionUrl = `${SUPABASE_URL}/functions/v1/create-entry`;
+                const edgeFunctionUrl =
+                    `${SUPABASE_URL}/functions/v1/create-entry`;
+
                 const response = await fetch(edgeFunctionUrl, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
                     body: JSON.stringify(submissionData)
                 });
-                const result = await response.json();
-                if (!response.ok) throw new Error(result.error || 'Submission failed.');
 
+                let result;
+
+                try {
+                    result = await response.json();
+                } catch {
+                    throw new Error(
+                        'The server returned an invalid response. Please try again.'
+                    );
+                }
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.error || 'Registration submission failed.'
+                    );
+                }
+
+                // Free registration
                 if (result.requires_payment === false) {
-                    window.location.href = `/thank-you.html?reference=${result.reference}`;
+                    if (!result.reference) {
+                        throw new Error(
+                            'Registration was submitted, but no reference was returned.'
+                        );
+                    }
+
+// Free registration was successfully submitted.
+// Clear the saved draft.
+clearCurrentDraft();
+
+window.location.href =
+    `/thank-you.html?reference=${encodeURIComponent(result.reference)}`;
+
                     return;
                 }
-                window.location.href = result.authorization_url;
+
+                // Paid registration
+                if (result.authorization_url) {
+
+    // Remember which draft belongs to this payment reference.
+    rememberDraftForPayment(result.reference);
+
+    // Keep the draft saved while the user is on Paystack.
+// Force-save the latest responses before leaving for Paystack.
+saveDraft(true);
+
+    window.location.href = result.authorization_url;
+
+    return;
+}
+
+                throw new Error(
+                    'The server did not return a payment link. Please contact the form organiser if the problem continues.'
+                );
 
             } catch (error) {
-                console.error('Submission Error:', error);
-                showMessage('message-area', `Error: ${error.message}`, true);
-                
-                // Revert button text
-                const priceText = FORM_CONFIG.requires_payment && FORM_CONFIG.price > 0 ? formatCurrency(FORM_CONFIG.price) : 'Registration';
-                submitBtn.innerHTML = `<span>Submit</span> <span class="ml-2 bg-emerald-800/20 px-2 py-0.5 rounded text-sm text-white">${priceText}</span>`;
+                console.error('Registration submission error:', error);
+
+                showMessage(
+                    'message-area',
+                    `Error: ${error.message || 'Something went wrong. Please try again.'}`,
+                    true
+                );
+
+                submitLabel.textContent = 'Complete Registration';
+
+                priceDisplay.textContent =
+                    FORM_CONFIG.requires_payment && Number(FORM_CONFIG.price) > 0
+                        ? formatCurrency(FORM_CONFIG.price)
+                        : 'Free';
+
                 submitBtn.disabled = false;
+                isSubmitting = false;
             }
         });
 
+        // --------------------------------------------------
+        // 6. Load form configuration from Supabase
+        // --------------------------------------------------
+
         async function fetchFormConfig() {
-            if (!SLUG) { loadingEl.textContent = 'Error: Missing form slug.'; return; }
-            loadingEl.textContent = 'Loading secure form...';
+            if (!SLUG) {
+                showClosedMessage(
+                    'Form Unavailable',
+                    'The registration link is missing its form identifier. Please check the link and try again.'
+                );
 
-            const { data: form, error: formError } = await supabase.from('forms').select('id, title, description, is_open, price, requires_payment').eq('slug', SLUG).single();
-            if (formError || !form) { loadingEl.classList.add('hidden'); closedMsgEl.classList.remove('hidden'); document.getElementById('closed-text').textContent = 'This form is currently unavailable.'; return; }
+                return;
+            }
 
-            const { data: fields } = await supabase.from('form_fields').select('*').eq('form_id', form.id).order('field_order', { ascending: true });
-            FORM_CONFIG = { ...form, fields: fields || [] };
-            loadingEl.classList.add('hidden');
+            loadingText.textContent = 'Loading secure form...';
 
-            document.getElementById('form-title').textContent = form.title;
-            document.getElementById('form-description').textContent = form.description;
-            document.title = form.title;
+            try {
+                const { data: form, error: formError } = await supabase
+                    .from('forms')
+                    .select(
+                        'id, title, description, is_open, price, requires_payment'
+                    )
+                    .eq('slug', SLUG)
+                    .single();
 
-            const priceText = form.requires_payment && form.price > 0 ? formatCurrency(form.price) : 'Free';
-            priceDisplay.textContent = priceText;
-            renderDynamicFields(FORM_CONFIG.fields);
+                if (formError || !form) {
+                    showClosedMessage(
+                        'Form Unavailable',
+                        'This form could not be found or is currently unavailable.'
+                    );
 
-            if (form.is_open === false) { closedMsgEl.classList.remove('hidden'); } else { formContainerEl.classList.remove('hidden'); }
+                    return;
+                }
+
+                const { data: fields, error: fieldsError } = await supabase
+                    .from('form_fields')
+                    .select('*')
+                    .eq('form_id', form.id)
+                    .order('field_order', { ascending: true });
+
+                if (fieldsError) {
+                    console.error('Could not load form fields:', fieldsError);
+
+                    showClosedMessage(
+                        'Unable to Load Form',
+                        'We could not load the registration questions. Please try again later.'
+                    );
+
+                    return;
+                }
+
+                FORM_CONFIG = {
+                    ...form,
+                    fields: fields || []
+                };
+
+                document.getElementById('form-title').textContent =
+                    form.title || 'Registration Form';
+
+                document.getElementById('form-description').textContent =
+                    form.description || '';
+
+                document.title = form.title || 'Registration Portal';
+
+                const isPaid =
+                    Boolean(form.requires_payment) &&
+                    Number(form.price) > 0;
+
+                priceDisplay.textContent = isPaid
+                    ? formatCurrency(form.price)
+                    : 'Free';
+
+                paymentNote.classList.toggle('hidden', !isPaid);
+
+renderDynamicFields(FORM_CONFIG.fields);
+
+// Create a unique storage key for this particular form.
+draftStorageKey = getDraftKey(form.id);
+
+// Restore any previously saved responses.
+restoreDraft();
+
+loadingEl.classList.add('hidden');
+
+                if (form.is_open === false) {
+                    showClosedMessage(
+                        'Registration Closed',
+                        'Registration for this form is currently closed.'
+                    );
+
+                    return;
+                }
+
+                formContainerEl.classList.remove('hidden');
+
+            } catch (error) {
+                console.error('Error loading registration form:', error);
+
+                showClosedMessage(
+                    'Unable to Load Form',
+                    'Something went wrong while loading this form. Please refresh the page or try again later.'
+                );
+            }
         }
+
+        // Start
         fetchFormConfig();
     </script>
+
 </body>
+
 </html>

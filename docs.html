@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Integration & Custom Styling Documentation - Gatekeeper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        code, pre { font-family: 'JetBrains Mono', monospace; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+    <div class="h-1.5 w-full bg-gradient-to-r from-slate-900 via-emerald-600 to-cyan-500"></div>
+
+    <div class="max-w-4xl mx-auto px-6 py-12 md:py-20 space-y-16">
+        
+        <header class="border-b border-slate-200 pb-8 space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold uppercase tracking-wider">
+                SDK Version 1.1.0 (Stable)
+            </div>
+            <h1 class="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">Web Embedding & Developer Integration Guide</h1>
+            <p class="text-lg text-slate-500 max-w-2xl">The technical specification blueprint for mounting custom registration flows and verifying payment transaction tokens securely.</p>
+        </header>
+
+        <nav class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <h3 class="text-xs uppercase tracking-wider text-slate-400 font-bold">Table of Contents</h3>
+            <ol class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm font-medium text-slate-600">
+                <li><a href="#section-1" class="hover:text-slate-900 hover:underline">1. Core Form Embedding Setup</a></li>
+                <li><a href="#section-2" class="hover:text-slate-900 hover:underline">2. CSS Theming & Overrides Override</a></li>
+                <li><a href="#section-3" class="hover:text-slate-900 hover:underline">3. Custom Thank-You Verification</a></li>
+                <li><a href="#section-4" class="hover:text-slate-900 hover:underline">4. Security Restrictions Matrix</a></li>
+            </ol>
+        </nav>
+
+        <section id="section-1" class="space-y-4 scroll-mt-6">
+            <div class="flex items-center gap-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-slate-900 text-white font-bold text-sm">1</span>
+                <h2 class="text-2xl font-bold text-slate-900">Core Form Embedding Setup</h2>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                To load a dynamic questionnaire onto an external landing page, copy the HTML scaffold below. The core module runs safely within a self-checking async loop to prevent race conditions caused by delayed third-party window resource definitions.
+            </p>
+            
+            <div class="bg-slate-950 text-slate-200 rounded-2xl overflow-hidden shadow-lg border border-slate-800">
+                <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex justify-between items-center text-xs font-mono text-slate-400">
+                    <span>landing-page.html</span>
+                </div>
+                <pre class="p-5 text-xs overflow-x-auto text-emerald-400 leading-relaxed"><code>&lt;!-- Target DOM Slot layout wrapper --&gt;
+&lt;div id="gatekeeper-form-container"&gt;&lt;/div&gt;
+
+&lt;!-- Gatekeeper Asynchronous Core Engine Library --&gt;
+&lt;script src="https://nextbranch.com.ng/embeding.js" id="gk-embed-script"&gt;&lt;/script&gt;
+
+&lt;script&gt;
+  function bootGatekeeper() {
+    if (window.GatekeeperForm) {
+      window.GatekeeperForm.init("gatekeeper-form-container", {
+        formId: "YOUR_FORM_ID",
+        embedKey: "YOUR_EMBED_KEY"
+      });
+    } else {
+      setTimeout(bootGatekeeper, 20); // Fallback loop polling check execution
+    }
+  }
+  document.getElementById('gk-embed-script').onload = bootGatekeeper;
+  if (document.readyState === 'complete' || window.GatekeeperForm) { bootGatekeeper(); }
+&lt;/script&gt;</code></pre>
+            </div>
+        </section>
+
+        <hr class="border-slate-200">
+
+        <section id="section-2" class="space-y-4 scroll-mt-6">
+            <div class="flex items-center gap-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-slate-900 text-white font-bold text-sm">2</span>
+                <h2 class="text-2xl font-bold text-slate-900">CSS Theming & Custom Layout Overrides</h2>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                The embedded module injects un-scoped native elements directly into your webpage's document tree. You can override colors, borders, and input fields globally without wrestling with iframe constraints.
+            </p>
+
+            <div class="bg-slate-950 text-slate-200 rounded-2xl overflow-hidden shadow-lg border border-slate-800">
+                <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex justify-between items-center text-xs font-mono text-slate-400">
+                    <span>gatekeeper-theme.css</span>
+                </div>
+                <pre class="p-5 text-xs overflow-x-auto text-cyan-400 leading-relaxed"><code>/* Target Parent Wrapper Layer */
+#gatekeeper-form-container form {
+    max-width: 480px !important;
+    background: #ffffff !important;
+    padding: 32px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+}
+
+/* Primary Section Headings */
+#gatekeeper-form-container form h2 {
+    color: #0f172a !important;
+    font-size: 22px !important;
+    font-weight: 700 !important;
+}
+
+/* Questionnaire Label Fields */
+#gatekeeper-form-container form label {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #475569 !important;
+}
+
+/* Unified Text Inputs Framework */
+#gatekeeper-form-container form input[type="text"],
+#gatekeeper-form-container form input[type="email"] {
+    width: 100% !important;
+    padding: 12px 14px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    background: #f8fafc !important;
+}
+
+/* Core Form Action Call-To-Action Control Button */
+#gatekeeper-form-container form button[type="submit"] {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    padding: 14px !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+}
+
+#gatekeeper-form-container form button[type="submit"]:hover {
+    background: #1e293b !important;
+}</code></pre>
+            </div>
+        </section>
+
+        <hr class="border-slate-200">
+
+        <section id="section-3" class="space-y-4 scroll-mt-6">
+            <div class="flex items-center gap-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-slate-900 text-white font-bold text-sm">3</span>
+                <h2 class="text-2xl font-bold text-slate-900">Custom Thank-You Page Token Verification</h2>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                When a subscriber completes a registration form using <strong>Custom Website Redirect (Mode B)</strong>, the Gatekeeper engine forwards them to your custom URL page with an appended secure reference token appended to the query parameters string:
+                <code class="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded border text-xs">https://mysite.com/thank-you?reference=gk_8f29d...</code>
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                You must place the following verification handshake block on that destination redirect page. This snippet pulls the reference token via search parameter configurations, dispatches a validation callback payload to the backend server, and dynamically extracts structural results like the coordinator's WhatsApp link.
+            </p>
+
+            <div class="bg-slate-950 text-slate-200 rounded-2xl overflow-hidden shadow-lg border border-slate-800">
+                <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex justify-between items-center text-xs font-mono text-slate-400">
+                    <span>thank-you.html</span>
+                </div>
+                <pre class="p-5 text-xs overflow-x-auto text-amber-400 leading-relaxed"><code>&lt;!-- Destination interface placeholder target for callback assets --&gt;
+&lt;div id="gatekeeper-thank-you-container"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+  (async function() {
+    // Extract query tokens from url properties tracking parameter paths
+    const urlParams = new URLSearchParams(window.location.search);
+    const reference = urlParams.get('reference');
+    if (!reference) return;
+
+    const container = document.getElementById('gatekeeper-thank-you-container');
+    container.innerHTML = `&lt;p style="color:#64748b; font-family:sans-serif;"&gt;Verifying registration credentials...&lt;/p&gt;`;
+
+    try {
+      // Execute security handshake against the Edge function
+      const res = await fetch("https://nugxkqclzusgibyqemou.supabase.co/functions/v1/embed-callback-test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reference, embedKey: "YOUR_EMBED_KEY" })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Handshake verification failed.");
+
+      // Render custom success dashboard assets upon payload clearance
+      if (data.whatsapp_link) {
+        container.innerHTML = `
+          &lt;div style="font-family:sans-serif; padding:24px; border:1px solid #e2e8f0; border-radius:12px; background:#fff; max-width:400px; text-align:center;"&gt;
+            &lt;h3 style="color:#0f172a; margin:0 0 4px 0; font-size:18px;"&gt;Registration Confirmed!&lt;/h3&gt;
+            &lt;p style="color:#64748b; font-size:13px; margin:0 0 16px 0;"&gt;Your payment parameters cleared successfully. Access your community link below:&lt;/p&gt;
+            &lt;a href="\${data.whatsapp_link}" target="_blank" style="display:inline-block; background:#22c55e; color:#fff; font-weight:600; padding:12px 24px; text-decoration:none; border-radius:8px; font-size:14px;"&gt;Join Corporate WhatsApp Group&lt;/a&gt;
+          &lt;/div&gt;`;
+      }
+    } catch (err) {
+      container.innerHTML = `
+        &lt;div style="font-family:sans-serif; padding:16px; border:1px solid #fca5a5; background:#fef2f2; color:#991b1b; border-radius:8px; font-size:13px;"&gt;
+          &lt;strong&gt;Verification Error:&lt;/strong&gt; \${err.message}
+        &lt;/div&gt;`;
+    }
+  })();
+&lt;/script&gt;</code></pre>
+            </div>
+        </section>
+
+        <hr class="border-slate-200">
+
+        <section id="section-4" class="space-y-4 scroll-mt-6 text-sm">
+            <div class="flex items-center gap-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-slate-900 text-white font-bold text-sm">4</span>
+                <h2 class="text-2xl font-bold text-slate-900">Platform Security Framework Rules</h2>
+            </div>
+            <p class="text-slate-600 leading-relaxed">
+                The Gatekeeper pipeline architecture enforces deep backend cross-origin validation logic. If an integration meets any of the conditions below, execution is aborted at the edge to protect against malicious script cloning:
+            </p>
+            
+            <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+                <table class="w-full text-left text-xs bg-white">
+                    <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-200">
+                        <tr>
+                            <th class="px-4 py-3">Security Metric Check</th>
+                            <th class="px-4 py-3">Trigger Condition</th>
+                            <th class="px-4 py-3">System Behavior</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                        <tr>
+                            <td class="px-4 py-3 font-semibold">Origin Whitelist Mismatch</td>
+                            <td class="px-4 py-3">Form script loads on an unregistered domain.</td>
+                            <td class="px-4 py-3 text-red-600">403 Forbidden Response</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3 font-semibold">Stale Key Verification</td>
+                            <td class="px-4 py-3">The integration token key passed has been regenerated.</td>
+                            <td class="px-4 py-3 text-red-600">401 Unauthorized Block</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3 font-semibold">Toggle State Block</td>
+                            <td class="px-4 py-3">Creator disables external embedding inside their admin dashboard panel.</td>
+                            <td class="px-4 py-3 text-amber-600">Form ingestion rendering drops instantly</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="text-center text-xs text-slate-400 pt-8 border-t border-slate-200">
+            &copy; 2026 Nextbranch Tech Solutions. All rights reserved. Gatekeeper Identity Integration Module Specifications.
+        </footer>
+
+    </div>
+
+</body>
+</html>

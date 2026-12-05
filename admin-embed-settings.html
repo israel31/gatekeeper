@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Integration Dashboard - Gatekeeper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans antialiased text-slate-800">
+
+    <div class="max-w-5xl mx-auto px-4 py-10 space-y-8">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Website Integration</h1>
+                <p class="text-sm text-slate-500 mt-1">Embed forms directly onto your own websites and custom company domains securely.</p>
+            </div>
+            <button class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold px-4 py-2 rounded-lg transition-colors"><a href="/admin.html">Dashboard</a></button>
+            <button class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold px-4 py-2 rounded-lg transition-colors"><a href="/docs.html">Docs</a></button>
+            <button onclick="handleSignOut()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold px-4 py-2 rounded-lg transition-colors">Sign Out</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="md:col-span-1 space-y-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="text-base font-bold text-slate-900">Authorized Websites</h2>
+                    <p class="text-xs text-slate-400 leading-relaxed">Add the domain names where you plan to embed your forms (e.g., company.com).</p>
+                    
+                    <div class="flex gap-2">
+                        <input id="domain-input" type="text" placeholder="mysite.com" class="flex-1 text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900">
+                        <button onclick="addDomain()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors">Add</button>
+                    </div>
+
+                    <div id="domains-list" class="space-y-2 max-h-40 overflow-y-auto pt-2 text-xs">
+                        <p class="text-xs text-slate-400 italic">Loading websites...</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-base font-bold text-slate-900">Integration Keys</h2>
+                        <button onclick="generateNewKey()" class="text-xs text-slate-900 hover:underline font-semibold">Regenerate</button>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">Your active security connection passcodes.</p>
+                    <div id="keys-container" class="space-y-2 text-xs">
+                        <p class="text-xs text-slate-400 italic">Loading keys...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="md:col-span-2 space-y-6">
+                <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-lg font-bold text-slate-900">Form Integration Settings</h2>
+                        <button onclick="updateFormSettings()" id="save-settings-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition-all active:scale-95">
+                            Save Settings
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-2">Select Target Form</label>
+                            <select id="form-selector" onchange="loadFormSettings()" class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 bg-white">
+                                </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-2">Integration Link State</label>
+                            <select id="embed-status" class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 bg-white">
+                                <option value="true">Active (Embedding Enabled)</option>
+                                <option value="false">Disabled (Block Outside Traffic)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-100">
+
+                    <div class="space-y-4">
+                        <label class="block text-xs font-semibold text-slate-500">Post-Submission Experience</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <label class="border p-4 rounded-xl flex items-start gap-3 cursor-pointer hover:bg-slate-50 transition-colors" id="label-mode-gk">
+                                <input type="radio" name="ty-mode" value="gatekeeper" onchange="toggleTyUi('gatekeeper')" checked class="mt-0.5 accent-slate-900">
+                                <div>
+                                    <span class="block text-xs font-bold text-slate-900">Standard Success Page</span>
+                                    <span class="block text-slate-400 mt-0.5" style="font-size: 10px;">Use Gatekeeper's default payment confirmation page layouts.</span>
+                                </div>
+                            </label>
+
+                            <label class="border p-4 rounded-xl flex items-start gap-3 cursor-pointer hover:bg-slate-50 transition-colors" id="label-mode-customer">
+                                <input type="radio" name="ty-mode" value="customer" onchange="toggleTyUi('customer')" class="mt-0.5 accent-slate-900">
+                                <div>
+                                    <span class="block text-xs font-bold text-slate-900">Custom Website Redirect</span>
+                                    <span class="block text-slate-400 mt-0.5" style="font-size: 10px;">Automatically forward customers to a page hosted on your site.</span>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <div id="custom-url-wrapper" class="hidden pt-2">
+                            <label class="block text-xs font-semibold text-slate-500 mb-2">Custom Redirect Web Address (URL)</label>
+                            <input id="custom-url-input" type="url" placeholder="https://mysite.com/thank-you" class="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-lg space-y-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h2 class="text-xs uppercase tracking-wider text-slate-400 font-bold">1. Form Embedding Code</h2>
+                                <p class="text-slate-400 mt-0.5" style="font-size: 10px;">Paste this snippet where you want the actual form to display on your web page.</p>
+                            </div>
+                            <button onclick="copySnippet('code-snippet', 'copy-btn-1')" id="copy-btn-1" class="bg-white/10 hover:bg-white/20 active:scale-95 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all">Copy Form Code</button>
+                        </div>
+                        <pre class="bg-black/40 p-4 rounded-xl overflow-x-auto border border-white/5"><code id="code-snippet" class="font-mono text-emerald-400 select-all block leading-relaxed" style="font-size: 11px;">Select a form to compile layout script wrappers...</code></pre>
+                    </div>
+
+                    <div id="ty-snippet-card" class="bg-slate-900 text-white p-6 rounded-2xl shadow-lg space-y-4 hidden border border-emerald-500/20">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h2 class="text-xs uppercase tracking-wider text-emerald-400 font-bold">2. Custom Thank-You Verification Code</h2>
+                                <p class="text-slate-400 mt-0.5" style="font-size: 10px;">Paste this snippet inside your custom thank-you page to verify transactions.</p>
+                            </div>
+                            <button onclick="copySnippet('ty-code-snippet', 'copy-btn-2')" id="copy-btn-2" class="bg-white/10 hover:bg-white/20 active:scale-95 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all">Copy Thank-You Code</button>
+                        </div>
+                        <pre class="bg-black/40 p-4 rounded-xl overflow-x-auto border border-white/5"><code id="ty-code-snippet" class="font-mono text-cyan-400 select-all block leading-relaxed" style="font-size: 11px;">Select a form to compile thank-you wrappers...</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { supabase, requireAuth, signOut } from '/js/utils.js';
+
+        let activeUserId = null;
+        let currentActiveKey = "YOUR_EMBED_KEY";
+
+        async function initializeDashboard() {
+            const user = await requireAuth();
+            if (!user) return;
+            activeUserId = user.id;
+
+            await Promise.all([
+                loadUserDomains(),
+                loadUserKeys(),
+                loadUserForms()
+            ]);
+        }
+
+        window.addDomain = async function() {
+            const input = document.getElementById('domain-input');
+            let domainStr = input.value.trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0].split(':')[0];
+
+            if (!domainStr) return alert("Please enter a valid website domain address.");
+
+            const { error } = await supabase.from('domains').insert({ user_id: activeUserId, domain: domainStr });
+            if (error) {
+                alert(error.code === '23505' ? "This website domain has already been registered." : error.message);
+                return;
+            }
+
+            input.value = "";
+            await loadUserDomains();
+        };
+
+        window.deleteDomain = async function(id) {
+            if (!confirm("Are you sure you want to remove authorization permissions for this website?")) return;
+            await supabase.from('domains').delete().eq('id', id);
+            await loadUserDomains();
+        };
+
+        window.generateNewKey = async function() {
+            if (!confirm("Regenerating keys will invalidate your previous key. Proceed?")) return;
+            await supabase.from('embed_keys').update({ active: false }).eq('user_id', activeUserId);
+
+            const liveKey = 'gk_live_' + [...Array(24)].map(() => Math.floor(Math.random()*16).toString(16)).join('');
+            await supabase.from('embed_keys').insert({ user_id: activeUserId, key: liveKey, active: true });
+            await loadUserKeys();
+        };
+
+        window.loadFormSettings = async function() {
+            const formId = document.getElementById('form-selector').value;
+            if (!formId) return;
+
+            const { data: form } = await supabase.from('forms').select('is_embedding_enabled, thank_you_mode, custom_thank_you_url').eq('id', formId).single();
+            if (!form) return;
+
+            document.getElementById('embed-status').value = String(form.is_embedding_enabled);
+            
+            const radios = document.getElementsByName('ty-mode');
+            radios.forEach(r => r.checked = (r.value === form.thank_you_mode));
+            
+            document.getElementById('custom-url-input').value = form.custom_thank_you_url || "";
+            window.toggleTyUi(form.thank_you_mode);
+            generateCodeSnippets();
+        };
+
+        window.updateFormSettings = async function() {
+            const formId = document.getElementById('form-selector').value;
+            if (!formId) return;
+
+            const saveBtn = document.getElementById('save-settings-btn');
+            saveBtn.innerText = "Saving...";
+            saveBtn.disabled = true;
+
+            const isEmbeddingEnabled = document.getElementById('embed-status').value === 'true';
+            const thankYouMode = document.querySelector('input[name="ty-mode"]:checked').value;
+            const customThankYouUrl = document.getElementById('custom-url-input').value.trim();
+
+            const { error } = await supabase.from('forms').update({
+                is_embedding_enabled: isEmbeddingEnabled,
+                thank_you_mode: thankYouMode,
+                custom_thank_you_url: thankYouMode === 'customer' ? customThankYouUrl : null
+            }).eq('id', formId);
+
+            if (error) {
+                alert("Failed to preserve structural configurations: " + error.message);
+            } else {
+                saveBtn.innerText = "Saved ✓";
+                setTimeout(() => {
+                    saveBtn.innerText = "Save Settings";
+                    saveBtn.disabled = false;
+                }, 1500);
+            }
+
+            generateCodeSnippets();
+        };
+
+        window.toggleTyUi = function(mode) {
+            const wrapper = document.getElementById('custom-url-wrapper');
+            const tySnippetCard = document.getElementById('ty-snippet-card');
+            
+            if (mode === 'customer') {
+                wrapper.classList.remove('hidden');
+                tySnippetCard.classList.remove('hidden');
+            } else {
+                wrapper.classList.add('hidden');
+                tySnippetCard.classList.add('hidden');
+            }
+        };
+
+        window.copySnippet = async function(elementId, btnId) {
+            const code = document.getElementById(elementId).textContent;
+            await navigator.clipboard.writeText(code);
+            const btn = document.getElementById(btnId);
+            const originalText = btn.innerText;
+            btn.innerText = "Copied!";
+            setTimeout(() => btn.innerText = originalText, 2000);
+        };
+
+        window.handleSignOut = async function() {
+            if (confirm("Are you sure you want to sign out?")) await signOut();
+        };
+
+        async function loadUserDomains() {
+            const { data: domains } = await supabase.from('domains').select('*').order('created_at', { ascending: false });
+            const container = document.getElementById('domains-list');
+            if (!domains || domains.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic">No websites authorized yet.</p>`;
+                return;
+            }
+            container.innerHTML = domains.map(d => `
+                <div class="flex justify-between items-center bg-slate-50 p-2 rounded-lg border border-slate-100">
+                    <span class="font-medium text-slate-700">${d.domain}</span>
+                    <button onclick="deleteDomain('${d.id}')" class="text-red-500 hover:text-red-700 font-semibold px-1">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        async function loadUserKeys() {
+            const { data: keys } = await supabase.from('embed_keys').select('*').eq('active', true).limit(1);
+            const container = document.getElementById('keys-container');
+            if (!keys || keys.length === 0) {
+                currentActiveKey = "YOUR_EMBED_KEY";
+                container.innerHTML = `<p class="text-xs text-slate-400 italic">No active keys. Please regenerate code tokens.</p>`;
+                generateCodeSnippets();
+                return;
+            }
+            currentActiveKey = keys[0].key;
+            container.innerHTML = `
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1">
+                    <span class="block font-mono text-slate-600 font-semibold active-key-string">${keys[0].key}</span>
+                    <span class="block text-emerald-600 font-medium" style="font-size: 9px;">● Active Key Authorized</span>
+                </div>
+            `;
+            generateCodeSnippets();
+        }
+
+        async function loadUserForms() {
+            const { data: forms } = await supabase.from('forms').select('id, title').eq('user_id', activeUserId).order('created_at', { ascending: false });
+            const selector = document.getElementById('form-selector');
+            if (!forms || forms.length === 0) {
+                selector.innerHTML = `<option value="">No active forms found</option>`;
+                return;
+            }
+            selector.innerHTML = forms.map(f => `<option value="${f.id}">${f.title}</option>`).join('');
+            await window.loadFormSettings();
+        }
+
+        function generateCodeSnippets() {
+            const formId = document.getElementById('form-selector').value || "YOUR_FORM_ID";
+            const embedStatus = document.getElementById('embed-status').value === 'true';
+
+            if (!embedStatus) {
+                document.getElementById('code-snippet').textContent = ``;
+                document.getElementById('ty-code-snippet').textContent = ``;
+                return;
+            }
+
+            // ◄ UPDATE: Points to nextbranch.com.ng with bulletproof initialization loader
+            const formSnippet = `<div id="gatekeeper-form-container"></div>\n` +
+`<script src="https://nextbranch.com.ng/embeding.js" id="gk-embed-script"><\/script>\n` +
+`<script>\n` +
+`  function bootGatekeeper() {\n` +
+`    if (window.GatekeeperForm) {\n` +
+`      window.GatekeeperForm.init("gatekeeper-form-container", {\n` +
+`        formId: "${formId}",\n` +
+`        embedKey: "${currentActiveKey}"\n` +
+`      });\n` +
+`    } else {\n` +
+`      setTimeout(bootGatekeeper, 20);\n` +
+`    }\n` +
+`  }\n` +
+`  document.getElementById('gk-embed-script').onload = bootGatekeeper;\n` +
+`  if (document.readyState === 'complete' || window.GatekeeperForm) {\n` +
+`    bootGatekeeper();\n` +
+`  }\n` +
+`<\/script>`;
+            document.getElementById('code-snippet').textContent = formSnippet;
+
+            // Thank You Handshake Snippet
+            const thankYouSnippet = `\n` +
+`<div id="gatekeeper-thank-you-container"></div>\n\n` +
+`<script>\n` +
+`  (async function() {\n` +
+`    const urlParams = new URLSearchParams(window.location.search);\n` +
+`    const reference = urlParams.get('reference');\n` +
+`    if (!reference) return;\n\n` +
+`    const container = document.getElementById('gatekeeper-thank-you-container');\n` +
+`    container.innerText = "Verifying transaction credentials...";\n\n` +
+`    try {\n` +
+`      const res = await fetch("https://nugxkqclzusgibyqemou.supabase.co/functions/v1/embed-callback-test", {\n` +
+`        method: "POST",\n` +
+`        headers: { "Content-Type": "application/json" },\n` +
+`        body: JSON.stringify({ reference, embedKey: "${currentActiveKey}" })\n` +
+`      });\n\n` +
+`      const data = await res.json();\n` +
+`      if (!res.ok) throw new Error(data.error);\n\n` +
+`      if (data.whatsapp_link) {\n` +
+`        container.innerHTML = \`<div style="font-family:sans-serif; padding:20px; border:1px solid #e2e8f0; border-radius:12px; background:#fff; max-width:400px; margin:20px auto; text-align:center;">\n` +
+`          <h3 style="color:#0f172a; margin:0 0 8px 0;">Registration Confirmed!</h3>\n` +
+`          <p style="color:#64748b; font-size:13px; margin:0 0 16px 0;">Join the official coordinator connection path below:</p>\n` +
+`          <a href="\${data.whatsapp_link}" target="_blank" style="display:inline-block; background:#22c55e; color:#fff; font-weight:600; padding:10px 20px; text-decoration:none; border-radius:8px; font-size:14px;">Join WhatsApp Group</a>\n` +
+`        </div>\`;\n` +
+`      }\n` +
+`    } catch (err) {\n` +
+`      container.innerText = "Verification error: " + err.message;\n` +
+`    }\n` +
+`  })();\n` +
+`<\/script>`;
+            document.getElementById('ty-code-snippet').textContent = thankYouSnippet;
+        }
+
+        initializeDashboard();
+    </script>
+</body>
+</html>
