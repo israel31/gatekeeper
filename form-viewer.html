@@ -222,8 +222,8 @@ function getDraftKey(formId) {
 }
 
 // Save the current registration responses.
-function saveDraft() {
-    if (!FORM_CONFIG || !draftStorageKey || isSubmitting) return;
+function saveDraft(force = false) {
+    if (!FORM_CONFIG || !draftStorageKey || (isSubmitting && !force)) return;
 
     try {
         const draft = {
@@ -866,7 +866,8 @@ window.location.href =
     rememberDraftForPayment(result.reference);
 
     // Keep the draft saved while the user is on Paystack.
-    saveDraft();
+// Force-save the latest responses before leaving for Paystack.
+saveDraft(true);
 
     window.location.href = result.authorization_url;
 
