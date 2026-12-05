@@ -126,48 +126,54 @@
         </div>
 
         <!-- Entries table -->
-        <div class="space-y-4">
-            <div class="flex flex-col md:flex-row gap-3">
-                <div class="relative flex-grow">
-                    <i data-lucide="search" class="absolute left-3 top-3 w-5 h-5 text-slate-400"></i>
-                    <input type="text" id="search-input" placeholder="Search name or email..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-[#0a2540] focus:ring-1 focus:ring-[#0a2540] outline-none transition">
-                </div>
-                <select id="filter-status" class="py-2.5 px-4 rounded-xl border border-slate-200 bg-white outline-none">
-                    <option value="all">All Status</option>
-                    <option value="paid">Paid</option>
-                    <option value="unpaid">Unpaid</option>
-                </select>
-                <div class="flex gap-2 overflow-x-auto pb-1 md:pb-0">
-                    <button id="export-all-btn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold uppercase tracking-wide text-slate-600 hover:bg-slate-50 whitespace-nowrap">CSV All</button>
-                    <button id="export-paid-btn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold uppercase tracking-wide text-emerald-600 hover:bg-emerald-50 whitespace-nowrap">CSV Paid</button>
-                    <button id="export-unpaid-btn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold uppercase tracking-wide text-red-500 hover:bg-red-50 whitespace-nowrap">CSV Unpaid</button>
-                </div>
-            </div>
-
-            <div class="card overflow-hidden">
-                <div class="table-container">
-                    <table class="min-w-full divide-y divide-slate-100">
-                        <thead class="bg-slate-50">
-                            <tr>
-                                <th class="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Name</th>
-                                <th class="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Status</th>
-                                <th class="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Details</th>
-                                <th class="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Date</th>
-                            </tr>
-                        </thead>
-                        <tbody id="entries-table-body" class="bg-white divide-y divide-slate-100">
-                            <tr><td colspan="4" class="text-center py-8 text-slate-400">Loading...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div id="no-entries" class="hidden text-center py-12 text-slate-400 text-sm">No entries found matching filters.</div>
-                <div class="border-t border-slate-100 px-6 py-4 flex items-center justify-between">
-                    <button id="prev-page" class="text-sm font-medium text-slate-500 disabled:opacity-30 hover:text-[#0a2540]" disabled>&larr; Previous</button>
-                    <span id="page-info" class="text-xs font-medium text-slate-400">Page 1</span>
-                    <button id="next-page" class="text-sm font-medium text-slate-500 disabled:opacity-30 hover:text-[#0a2540]" disabled>Next &rarr;</button>
-                </div>
-            </div>
+        
+<div class="w-full md:w-auto space-y-2">
+    <div class="flex flex-col sm:flex-row gap-2">
+        <div>
+            <label for="export-start-date" class="block text-xs font-semibold text-slate-500 mb-1">
+                FROM
+            </label>
+            <input
+                type="date"
+                id="export-start-date"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-[#0a2540]"
+            >
         </div>
+
+        <div>
+            <label for="export-end-date" class="block text-xs font-semibold text-slate-500 mb-1">
+                TO
+            </label>
+            <input
+                type="date"
+                id="export-end-date"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-[#0a2540]"
+            >
+        </div>
+    </div>
+
+    <div class="flex gap-2 overflow-x-auto pb-1">
+        <button id="export-all-btn"
+            class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold uppercase tracking-wide text-slate-600 hover:bg-slate-50 whitespace-nowrap">
+            CSV All
+        </button>
+
+        <button id="export-paid-btn"
+            class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold uppercase tracking-wide text-emerald-600 hover:bg-emerald-50 whitespace-nowrap">
+            CSV Paid
+        </button>
+
+        <button id="export-unpaid-btn"
+            class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold uppercase tracking-wide text-red-500 hover:bg-red-50 whitespace-nowrap">
+            CSV Unpaid
+        </button>
+    </div>
+
+    <p class="text-xs text-slate-400">
+        Exports include registrations within the selected date range.
+    </p>
+</div>
+
     </main>
 
     <script type="module">
@@ -188,6 +194,8 @@
         const exportAllBtn = document.getElementById('export-all-btn');
         const exportPaidBtn = document.getElementById('export-paid-btn');
         const exportUnpaidBtn = document.getElementById('export-unpaid-btn');
+        const exportStartDate = document.getElementById('export-start-date');
+const exportEndDate = document.getElementById('export-end-date');
         const noEntriesEl = document.getElementById('no-entries');
         const formSelector = document.getElementById('form-selector');
         const publicLinkDisplay = document.getElementById('public-link-display');
@@ -206,6 +214,23 @@
         let FORM_PRICE = 0;
         let FORM_SLUG = null;
         let user = null;
+
+        // Default export range: today and the previous 29 days
+function getLocalDateString(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+}
+
+const today = new Date();
+const thirtyDaysAgo = new Date(today);
+
+thirtyDaysAgo.setDate(today.getDate() - 29);
+
+exportStartDate.value = getLocalDateString(thirtyDaysAgo);
+exportEndDate.value = getLocalDateString(today);
 
         const formatCurrency = (kobo) => {
             if (typeof kobo !== 'number') return 'N/A';
@@ -351,22 +376,95 @@
             finally { toggleBtn.disabled = false; updatePortalStatusUI(); }
         });
 
-        const handleExport = async (type) => {
-            if (!FORM_ID) return;
-            const btn = document.getElementById(`export-${type}-btn`); btn.textContent = `...`; btn.disabled = true;
-            try {
-                const { data: { session } } = await supabase.auth.getSession();
-                const response = await fetch(`${SUPABASE_URL}/functions/v1/export-csv`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` }, body: JSON.stringify({ form_id: FORM_ID, type }) });
-                const blob = await response.blob();
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a'); a.style.display = 'none'; a.href = url; a.download = `entries_${type}.csv`; document.body.appendChild(a); a.click(); window.URL.revokeObjectURL(url);
-            } catch (error) { showMessage('message-area', 'Export failed', true); }
-            finally { btn.textContent = `CSV ${type}`; btn.disabled = false; }
-        };
+        
+const handleExport = async (type) => {
+    if (!FORM_ID) return;
 
-        exportAllBtn.addEventListener('click', () => handleExport('all'));
-        exportPaidBtn.addEventListener('click', () => handleExport('paid'));
-        exportUnpaidBtn.addEventListener('click', () => handleExport('unpaid'));
+    const startDate = exportStartDate.value;
+    const endDate = exportEndDate.value;
+
+    if (!startDate || !endDate) {
+        showMessage('message-area', 'Please select both dates.', true);
+        return;
+    }
+
+    if (startDate > endDate) {
+        showMessage('message-area', 'Start date cannot be after end date.', true);
+        return;
+    }
+
+    const btn = document.getElementById(`export-${type}-btn`);
+    const originalText = btn.textContent;
+
+    btn.textContent = 'Exporting...';
+    btn.disabled = true;
+
+    try {
+        const { data: { session } } = await supabase.auth.getSession();
+
+        if (!session) {
+            throw new Error('Authentication required. Please log in again.');
+        }
+
+        const response = await fetch(
+            `${SUPABASE_URL}/functions/v1/export-csv`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${session.access_token}`
+                },
+                body: JSON.stringify({
+                    form_id: FORM_ID,
+                    type,
+                    start_date: startDate,
+                    end_date: endDate
+                })
+            }
+        );
+
+        if (!response.ok) {
+            const errorMessage = await response.text();
+            throw new Error(errorMessage || 'CSV export failed.');
+        }
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = `entries_${type}_${startDate}_to_${endDate}.csv`;
+
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        window.URL.revokeObjectURL(url);
+
+        showMessage(
+            'message-area',
+            `${type.toUpperCase()} entries exported successfully.`
+        );
+
+    } catch (error) {
+        console.error('Export Error:', error);
+
+        showMessage(
+            'message-area',
+            `Export failed: ${error.message}`,
+            true
+        );
+
+    } finally {
+        btn.textContent = originalText;
+        btn.disabled = false;
+    }
+};
+
+exportAllBtn.addEventListener('click', () => handleExport('all'));
+exportPaidBtn.addEventListener('click', () => handleExport('paid'));
+exportUnpaidBtn.addEventListener('click', () => handleExport('unpaid'));
         prevBtn.addEventListener('click', () => { if (currentPage > 0) { currentPage--; fetchEntries(); } });
         nextBtn.addEventListener('click', () => { currentPage++; fetchEntries(); });
         filterStatus.addEventListener('change', () => { currentPage = 0; fetchEntries(); });
