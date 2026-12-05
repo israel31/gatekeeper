@@ -79,6 +79,30 @@
                     failureContentEl.classList.remove('hidden');
                     return;
                 }
+
+                // ============================================
+// CLEAR DRAFT AFTER SUCCESSFUL PAYMENT
+// ============================================
+
+try {
+    const pendingKey = `gatekeeper_pending_ref_${reference}`;
+
+    // Find the draft associated with this payment.
+    const draftKey = localStorage.getItem(pendingKey);
+
+    if (draftKey) {
+        localStorage.removeItem(draftKey);
+    }
+
+    // Remove the payment-to-draft association.
+    localStorage.removeItem(pendingKey);
+
+} catch (storageError) {
+    console.warn(
+        'Could not clear confirmed registration draft:',
+        storageError
+    );
+}
                 
                 // Success (is_paid is true, whether paid via Paystack or registered for free)
                 statusMessageEl.textContent = 'Registration successfully confirmed!';
