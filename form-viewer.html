@@ -210,6 +210,158 @@
         let FORM_CONFIG = null;
         let isSubmitting = false;
 
+        // ============================================
+// REGISTRATION DRAFT AUTOSAVE
+// ============================================
+
+let draftStorageKey = null;
+let draftSaveTimer = null;
+
+function getDraftKey(formId) {
+    return `gatekeeper_draft_${formId}`;
+}
+
+// Save the current registration responses.
+function saveDraft() {
+    if (!FORM_CONFIG || !draftStorageKey || isSubmitting) return;
+
+    try {
+        const draft = {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            answers: collectCustomAnswers(FORM_CONFIG.fields),
+            updated_at: new Date().toISOString()
+        };
+
+        localStorage.setItem(
+            draftStorageKey,
+            JSON.stringify(draft)
+        );
+
+    } catch (error) {
+        console.warn('Could not save registration draft:', error);
+    }
+}
+
+// Debounce saving to avoid writing on every keystroke.
+function scheduleDraftSave() {
+    if (!draftStorageKey || isSubmitting) return;
+
+    clearTimeout(draftSaveTimer);
+
+    draftSaveTimer = setTimeout(saveDraft, 350);
+}
+
+// Restore previously saved responses.
+function restoreDraft() {
+    if (!draftStorageKey) return;
+
+    try {
+        const rawDraft = localStorage.getItem(draftStorageKey);
+
+        if (!rawDraft) return;
+
+        const draft = JSON.parse(rawDraft);
+
+        if (!draft || typeof draft !== 'object') return;
+
+        // Restore standard fields.
+        document.getElementById('name').value = draft.name || '';
+        document.getElementById('email').value = draft.email || '';
+
+        const answers = draft.answers || {};
+
+        FORM_CONFIG.fields.forEach((field) => {
+            const key = String(field.field_key || '');
+            const type = field.field_type || 'text';
+            const savedValue = answers[key];
+
+            if (savedValue === undefined || savedValue === null) return;
+
+            // Restore radio buttons.
+            if (
+                type === 'multiple_choice' ||
+                type === 'linear_scale'
+            ) {
+                dynamicFieldsContainer
+                    .querySelectorAll('input[type="radio"]')
+                    .forEach((input) => {
+                        if (input.name === key) {
+                            input.checked =
+                                input.value === String(savedValue);
+                        }
+                    });
+            }
+
+            // Restore checkboxes.
+            else if (type === 'checkboxes') {
+                const selectedValues = Array.isArray(savedValue)
+                    ? savedValue.map(String)
+                    : [];
+
+                dynamicFieldsContainer
+                    .querySelectorAll('input[type="checkbox"]')
+                    .forEach((input) => {
+                        if (input.name === key) {
+                            input.checked =
+                                selectedValues.includes(input.value);
+                        }
+                    });
+            }
+
+            // Restore text, email, number, dropdown, date, time, etc.
+            else {
+                const control = document.getElementById(key);
+
+                if (control) {
+                    control.value = String(savedValue);
+                }
+            }
+        });
+
+        // Show a small restoration notice.
+        const notice = document.createElement('p');
+
+        notice.className =
+            'mx-6 md:mx-8 mt-5 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800';
+
+        notice.textContent =
+            'Your previously saved responses have been restored. You can review and continue your registration.';
+
+        formContainerEl.insertBefore(notice, formEl);
+
+    } catch (error) {
+        console.warn('Could not restore registration draft:', error);
+    }
+}
+
+// Clear the current form's saved draft.
+function clearCurrentDraft() {
+    if (!draftStorageKey) return;
+
+    try {
+        localStorage.removeItem(draftStorageKey);
+    } catch (error) {
+        console.warn('Could not clear registration draft:', error);
+    }
+}
+
+// Associate a payment reference with its saved draft.
+// This allows the thank-you page to clear the correct draft
+// only after payment has been verified.
+function rememberDraftForPayment(reference) {
+    if (!reference || !draftStorageKey) return;
+
+    try {
+        localStorage.setItem(
+            `gatekeeper_pending_ref_${reference}`,
+            draftStorageKey
+        );
+    } catch (error) {
+        console.warn('Could not link payment reference to draft:', error);
+    }
+}
+
         const CONTROL_CLASSES =
             "block w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all outline-none";
 
@@ -621,6 +773,11 @@
             return answers;
         }
 
+        // Automatically save responses whenever someone types,
+// selects an option, or changes a field.
+formEl.addEventListener('input', scheduleDraftSave);
+formEl.addEventListener('change', scheduleDraftSave);
+
         // --------------------------------------------------
         // 5. Submit registration
         // --------------------------------------------------
@@ -692,17 +849,29 @@
                         );
                     }
 
-                    window.location.href =
-                        `/thank-you.html?reference=${encodeURIComponent(result.reference)}`;
+// Free registration was successfully submitted.
+// Clear the saved draft.
+clearCurrentDraft();
+
+window.location.href =
+    `/thank-you.html?reference=${encodeURIComponent(result.reference)}`;
 
                     return;
                 }
 
                 // Paid registration
                 if (result.authorization_url) {
-                    window.location.href = result.authorization_url;
-                    return;
-                }
+
+    // Remember which draft belongs to this payment reference.
+    rememberDraftForPayment(result.reference);
+
+    // Keep the draft saved while the user is on Paystack.
+    saveDraft();
+
+    window.location.href = result.authorization_url;
+
+    return;
+}
 
                 throw new Error(
                     'The server did not return a payment link. Please contact the form organiser if the problem continues.'
@@ -803,9 +972,15 @@
 
                 paymentNote.classList.toggle('hidden', !isPaid);
 
-                renderDynamicFields(FORM_CONFIG.fields);
+renderDynamicFields(FORM_CONFIG.fields);
 
-                loadingEl.classList.add('hidden');
+// Create a unique storage key for this particular form.
+draftStorageKey = getDraftKey(form.id);
+
+// Restore any previously saved responses.
+restoreDraft();
+
+loadingEl.classList.add('hidden');
 
                 if (form.is_open === false) {
                     showClosedMessage(
